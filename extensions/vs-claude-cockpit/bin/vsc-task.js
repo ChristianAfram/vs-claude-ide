@@ -4,25 +4,29 @@
 //   vsc-task add "<text>" [--for-owner] [--session "<title>"]
 //   vsc-task done <id> | undo <id>
 //   vsc-task list [--all]
-// Vault: $VSC_VAULT or ~/Notes. Never creates the vault. Writes only VS claude/Claude.md and VS claude/Tasks.md.
+// Vault, first that is set: 1) $VSC_VAULT, 2) the setting vsClaude.vaultPath in the VS Claude app's settings.json, 3) ~/Notes.
+// Never creates the vault. Writes only VS claude/Claude.md and VS claude/Tasks.md.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { toggleTask, scanTaskLines } = require('../src/data/taskWrite');
+const { readSetting } = require('../src/data/appSettings');
 const { FOLDER, CLAUDE_FILE, OWNER_FILE, ymd, hm, trailingId, loadClaudeTasks } = require('../src/data/claudeTasks');
 
 class Fail extends Error { constructor(msg, code = 1) { super(msg); this.code = code; } }
 
+/** Vault folder: $VSC_VAULT, else vsClaude.vaultPath from the app's settings.json, else ~/Notes. */
 function vaultPath() {
-	const v = process.env.VSC_VAULT || path.join(os.homedir(), 'Notes');
+	const fromSetting = readSetting('vsClaude.vaultPath');
+	const v = process.env.VSC_VAULT || (typeof fromSetting === 'string' && fromSetting.trim()) || path.join(os.homedir(), 'Notes');
 	return v.startsWith('~') ? path.join(os.homedir(), v.slice(1)) : v;
 }
 
 /** Real vault root, or Fail. Never creates it. */
 function vaultRoot(vault) {
 	try { const r = fs.realpathSync(vault); if (fs.statSync(r).isDirectory()) { return r; } } catch { /* fall through */ }
-	throw new Fail(`Vault not found: ${vault} (set VSC_VAULT)`);
+	throw new Fail(`Vault not found: ${vault} (set VSC_VAULT, or the vsClaude.vaultPath setting)`);
 }
 
 const inside = (root, p) => { const r = path.relative(root, p); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };

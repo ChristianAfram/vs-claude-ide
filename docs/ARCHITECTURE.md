@@ -17,7 +17,7 @@ What each reads (all under the Claude folder, setting `vsClaude.claudeDir`, defa
 
 - Skills: `skills/*/SKILL.md`. Knowledge: `knowledge/**/*.md`. Memory & Soul: `SOUL.md`, `MEMORY.md`, `projects/*/memory/`. See `claude-setup/README.md`.
 - Sessions, Brain, Usage history: `projects/**/*.jsonl` session logs. Usage: `usage/latest.json` and `usage/log.csv`, written by `bin/vsc-statusline.js`. Live: `live/events.jsonl`, written by `bin/vsc-live-hook.js`.
-- Tasks, Focus, Home: Markdown checkbox lines in the notes folder (`vsClaude.vaultPath`, default `~/Notes`). Radar: reads `/proc` and cgroups, so it is Linux-only and shows empty data on Windows and macOS (not ported; the notes folder for the `vsc-task` CLI comes from `VSC_VAULT`, not from the editor setting).
+- Tasks, Focus, Home: Markdown checkbox lines in the notes folder (`vsClaude.vaultPath`, default `~/Notes`). Radar: reads `/proc` and cgroups, so it is Linux-only and shows empty data on Windows and macOS (not ported; the `vsc-task` CLI finds the notes folder from `VSC_VAULT`, else from the `vsClaude.vaultPath` setting in the app's user `settings.json`, else `~/Notes`).
 
 ## Allowed writes
 
