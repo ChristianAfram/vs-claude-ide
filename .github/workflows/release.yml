@@ -1,0 +1,98 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build every package and attach it to a GitHub release.
+# Builds are NOT signed: macOS shows "unidentified developer" (right-click, Open, the first time) and Windows SmartScreen shows a warning.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  VS_CLAUDE_SEQUENTIAL_BUNDLE: '1'      # bundle the entry points one at a time: the parallel min bundle runs out of memory
+  NODE_OPTIONS: --max-old-space-size=8192
+  VSCODE_QUALITY: stable
+
+jobs:
+  release:
+    name: Create release
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+
+  linux:
+    needs: release
+    name: Linux x64 (.deb, .rpm, .tar.gz)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libx11-dev libx11-xcb-dev libxkbfile-dev libsecret-1-dev libkrb5-dev fakeroot rpm dpkg
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - name: Claude Code (downloaded from Open VSX, not stored in this repository)
+        run: node scripts/vs-claude-fetch-claude-code.mjs linux-x64
+      - run: pnpm run gulp vscode-linux-x64-min
+      - run: pnpm run gulp vscode-linux-x64-prepare-deb vscode-linux-x64-build-deb
+      - run: pnpm run gulp vscode-linux-x64-prepare-rpm vscode-linux-x64-build-rpm
+      - name: tar.gz
+        run: tar -czf vs-claude-linux-x64-${GITHUB_REF_NAME}.tar.gz -C .. VSCode-linux-x64
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" vs-claude-linux-x64-*.tar.gz .build/linux/deb/amd64/deb/*.deb .build/linux/rpm/x86_64/rpmbuild/RPMS/x86_64/*.rpm --clobber
+
+  windows:
+    needs: release
+    name: Windows x64 (zip, user setup)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node scripts/vs-claude-fetch-claude-code.mjs win32-x64
+      - run: pnpm run gulp vscode-win32-x64-min
+      - run: pnpm run gulp vscode-win32-x64-inno-updater vscode-win32-x64-user-setup
+      - name: zip
+        shell: pwsh
+        run: Compress-Archive -Path ..\VSCode-win32-x64\* -DestinationPath vs-claude-win32-x64-$env:GITHUB_REF_NAME.zip
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" vs-claude-win32-x64-*.zip .build/win32-x64/user-setup/*.exe --clobber
+
+  macos:
+    needs: release
+    name: macOS ${{ matrix.arch }} (zip, unsigned)
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-14 }
+          - { arch: x64, runner: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: node scripts/vs-claude-fetch-claude-code.mjs darwin-${{ matrix.arch }}
+      - run: pnpm run gulp vscode-darwin-${{ matrix.arch }}-min
+      - name: zip
+        run: ditto -c -k --keepParent "../VSCode-darwin-${{ matrix.arch }}/VS Claude.app" "vs-claude-darwin-${{ matrix.arch }}-${GITHUB_REF_NAME}.zip"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" vs-claude-darwin-${{ matrix.arch }}-*.zip --clobber

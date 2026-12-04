@@ -1,0 +1,797 @@
+{
+ "fonts": [
+  {
+   "id": "glass-icons",
+   "src": [
+    {
+     "path": "./glass-icons.woff",
+     "format": "woff"
+    }
+   ],
+   "weight": "normal",
+   "style": "normal"
+  }
+ ],
+ "iconDefinitions": {
+  "files": {
+   "fontCharacter": "\\E03E",
+   "fontId": "glass-icons"
+  },
+  "search": {
+   "fontCharacter": "\\E088",
+   "fontId": "glass-icons"
+  },
+  "search-large": {
+   "fontCharacter": "\\E088",
+   "fontId": "glass-icons"
+  },
+  "go-to-search": {
+   "fontCharacter": "\\E095",
+   "fontId": "glass-icons"
+  },
+  "source-control": {
+   "fontCharacter": "\\E046",
+   "fontId": "glass-icons"
+  },
+  "debug-alt": {
+   "fontCharacter": "\\E014",
+   "fontId": "glass-icons"
+  },
+  "debug": {
+   "fontCharacter": "\\E013",
+   "fontId": "glass-icons"
+  },
+  "debug-alt-small": {
+   "fontCharacter": "\\E014",
+   "fontId": "glass-icons"
+  },
+  "extensions": {
+   "fontCharacter": "\\E00C",
+   "fontId": "glass-icons"
+  },
+  "account": {
+   "fontCharacter": "\\E029",
+   "fontId": "glass-icons"
+  },
+  "settings-gear": {
+   "fontCharacter": "\\E08B",
+   "fontId": "glass-icons"
+  },
+  "gear": {
+   "fontCharacter": "\\E08B",
+   "fontId": "glass-icons"
+  },
+  "settings": {
+   "fontCharacter": "\\E08C",
+   "fontId": "glass-icons"
+  },
+  "remote-explorer": {
+   "fontCharacter": "\\E068",
+   "fontId": "glass-icons"
+  },
+  "remote": {
+   "fontCharacter": "\\E069",
+   "fontId": "glass-icons"
+  },
+  "beaker": {
+   "fontCharacter": "\\E040",
+   "fontId": "glass-icons"
+  },
+  "book": {
+   "fontCharacter": "\\E00E",
+   "fontId": "glass-icons"
+  },
+  "plug": {
+   "fontCharacter": "\\E07A",
+   "fontId": "glass-icons"
+  },
+  "robot": {
+   "fontCharacter": "\\E010",
+   "fontId": "glass-icons"
+  },
+  "home": {
+   "fontCharacter": "\\E04F",
+   "fontId": "glass-icons"
+  },
+  "wand": {
+   "fontCharacter": "\\E0A0",
+   "fontId": "glass-icons"
+  },
+  "tasklist": {
+   "fontCharacter": "\\E059",
+   "fontId": "glass-icons"
+  },
+  "history": {
+   "fontCharacter": "\\E04E",
+   "fontId": "glass-icons"
+  },
+  "heart": {
+   "fontCharacter": "\\E04D",
+   "fontId": "glass-icons"
+  },
+  "library": {
+   "fontCharacter": "\\E055",
+   "fontId": "glass-icons"
+  },
+  "graph": {
+   "fontCharacter": "\\E018",
+   "fontId": "glass-icons"
+  },
+  "close": {
+   "fontCharacter": "\\E0A3",
+   "fontId": "glass-icons"
+  },
+  "chrome-close": {
+   "fontCharacter": "\\E0A3",
+   "fontId": "glass-icons"
+  },
+  "chevron-down": {
+   "fontCharacter": "\\E01B",
+   "fontId": "glass-icons"
+  },
+  "chevron-up": {
+   "fontCharacter": "\\E01E",
+   "fontId": "glass-icons"
+  },
+  "chevron-left": {
+   "fontCharacter": "\\E01C",
+   "fontId": "glass-icons"
+  },
+  "chevron-right": {
+   "fontCharacter": "\\E01D",
+   "fontId": "glass-icons"
+  },
+  "ellipsis": {
+   "fontCharacter": "\\E033",
+   "fontId": "glass-icons"
+  },
+  "kebab-vertical": {
+   "fontCharacter": "\\E034",
+   "fontId": "glass-icons"
+  },
+  "add": {
+   "fontCharacter": "\\E07B",
+   "fontId": "glass-icons"
+  },
+  "dash": {
+   "fontCharacter": "\\E067",
+   "fontId": "glass-icons"
+  },
+  "refresh": {
+   "fontCharacter": "\\E07E",
+   "fontId": "glass-icons"
+  },
+  "sync": {
+   "fontCharacter": "\\E07E",
+   "fontId": "glass-icons"
+  },
+  "split-horizontal": {
+   "fontCharacter": "\\E02E",
+   "fontId": "glass-icons"
+  },
+  "split-vertical": {
+   "fontCharacter": "\\E085",
+   "fontId": "glass-icons"
+  },
+  "layout-sidebar-left": {
+   "fontCharacter": "\\E070",
+   "fontId": "glass-icons"
+  },
+  "layout-sidebar-left-off": {
+   "fontCharacter": "\\E071",
+   "fontId": "glass-icons"
+  },
+  "layout-sidebar-right": {
+   "fontCharacter": "\\E073",
+   "fontId": "glass-icons"
+  },
+  "layout-sidebar-right-off": {
+   "fontCharacter": "\\E074",
+   "fontId": "glass-icons"
+  },
+  "layout-panel": {
+   "fontCharacter": "\\E06D",
+   "fontId": "glass-icons"
+  },
+  "layout-panel-off": {
+   "fontCharacter": "\\E06E",
+   "fontId": "glass-icons"
+  },
+  "layout-panel-left": {
+   "fontCharacter": "\\E070",
+   "fontId": "glass-icons"
+  },
+  "layout-panel-right": {
+   "fontCharacter": "\\E073",
+   "fontId": "glass-icons"
+  },
+  "layout-centered": {
+   "fontCharacter": "\\E001",
+   "fontId": "glass-icons"
+  },
+  "layout": {
+   "fontCharacter": "\\E054",
+   "fontId": "glass-icons"
+  },
+  "layout-activitybar-left": {
+   "fontCharacter": "\\E072",
+   "fontId": "glass-icons"
+  },
+  "layout-statusbar": {
+   "fontCharacter": "\\E06F",
+   "fontId": "glass-icons"
+  },
+  "layout-menubar": {
+   "fontCharacter": "\\E075",
+   "fontId": "glass-icons"
+  },
+  "filter": {
+   "fontCharacter": "\\E045",
+   "fontId": "glass-icons"
+  },
+  "filter-filled": {
+   "fontCharacter": "\\E045",
+   "fontId": "glass-icons"
+  },
+  "bell": {
+   "fontCharacter": "\\E009",
+   "fontId": "glass-icons"
+  },
+  "bell-dot": {
+   "fontCharacter": "\\E00A",
+   "fontId": "glass-icons"
+  },
+  "bell-slash": {
+   "fontCharacter": "\\E00B",
+   "fontId": "glass-icons"
+  },
+  "check": {
+   "fontCharacter": "\\E019",
+   "fontId": "glass-icons"
+  },
+  "check-all": {
+   "fontCharacter": "\\E01A",
+   "fontId": "glass-icons"
+  },
+  "error": {
+   "fontCharacter": "\\E02A",
+   "fontId": "glass-icons"
+  },
+  "warning": {
+   "fontCharacter": "\\E097",
+   "fontId": "glass-icons"
+  },
+  "info": {
+   "fontCharacter": "\\E052",
+   "fontId": "glass-icons"
+  },
+  "pass": {
+   "fontCharacter": "\\E025",
+   "fontId": "glass-icons"
+  },
+  "issues": {
+   "fontCharacter": "\\E024",
+   "fontId": "glass-icons"
+  },
+  "question": {
+   "fontCharacter": "\\E026",
+   "fontId": "glass-icons"
+  },
+  "folder": {
+   "fontCharacter": "\\E042",
+   "fontId": "glass-icons"
+  },
+  "folder-opened": {
+   "fontCharacter": "\\E043",
+   "fontId": "glass-icons"
+  },
+  "file": {
+   "fontCharacter": "\\E038",
+   "fontId": "glass-icons"
+  },
+  "new-file": {
+   "fontCharacter": "\\E03B",
+   "fontId": "glass-icons"
+  },
+  "new-folder": {
+   "fontCharacter": "\\E044",
+   "fontId": "glass-icons"
+  },
+  "file-code": {
+   "fontCharacter": "\\E03A",
+   "fontId": "glass-icons"
+  },
+  "file-media": {
+   "fontCharacter": "\\E050",
+   "fontId": "glass-icons"
+  },
+  "file-zip": {
+   "fontCharacter": "\\E039",
+   "fontId": "glass-icons"
+  },
+  "file-pdf": {
+   "fontCharacter": "\\E03D",
+   "fontId": "glass-icons"
+  },
+  "symbol-file": {
+   "fontCharacter": "\\E038",
+   "fontId": "glass-icons"
+  },
+  "trash": {
+   "fontCharacter": "\\E096",
+   "fontId": "glass-icons"
+  },
+  "edit": {
+   "fontCharacter": "\\E077",
+   "fontId": "glass-icons"
+  },
+  "save": {
+   "fontCharacter": "\\E086",
+   "fontId": "glass-icons"
+  },
+  "save-all": {
+   "fontCharacter": "\\E087",
+   "fontId": "glass-icons"
+  },
+  "copy": {
+   "fontCharacter": "\\E030",
+   "fontId": "glass-icons"
+  },
+  "pin": {
+   "fontCharacter": "\\E078",
+   "fontId": "glass-icons"
+  },
+  "pinned": {
+   "fontCharacter": "\\E078",
+   "fontId": "glass-icons"
+  },
+  "lock": {
+   "fontCharacter": "\\E05D",
+   "fontId": "glass-icons"
+  },
+  "unlock": {
+   "fontCharacter": "\\E05E",
+   "fontId": "glass-icons"
+  },
+  "eye": {
+   "fontCharacter": "\\E036",
+   "fontId": "glass-icons"
+  },
+  "eye-closed": {
+   "fontCharacter": "\\E037",
+   "fontId": "glass-icons"
+  },
+  "star-empty": {
+   "fontCharacter": "\\E090",
+   "fontId": "glass-icons"
+  },
+  "star-full": {
+   "fontCharacter": "\\E090",
+   "fontId": "glass-icons"
+  },
+  "play": {
+   "fontCharacter": "\\E079",
+   "fontId": "glass-icons"
+  },
+  "debug-start": {
+   "fontCharacter": "\\E079",
+   "fontId": "glass-icons"
+  },
+  "debug-continue": {
+   "fontCharacter": "\\E079",
+   "fontId": "glass-icons"
+  },
+  "debug-pause": {
+   "fontCharacter": "\\E076",
+   "fontId": "glass-icons"
+  },
+  "debug-stop": {
+   "fontCharacter": "\\E08E",
+   "fontId": "glass-icons"
+  },
+  "debug-restart": {
+   "fontCharacter": "\\E084",
+   "fontId": "glass-icons"
+  },
+  "run-all": {
+   "fontCharacter": "\\E079",
+   "fontId": "glass-icons"
+  },
+  "debug-step-over": {
+   "fontCharacter": "\\E07D",
+   "fontId": "glass-icons"
+  },
+  "debug-step-into": {
+   "fontCharacter": "\\E003",
+   "fontId": "glass-icons"
+  },
+  "debug-step-out": {
+   "fontCharacter": "\\E007",
+   "fontId": "glass-icons"
+  },
+  "debug-disconnect": {
+   "fontCharacter": "\\E09A",
+   "fontId": "glass-icons"
+  },
+  "debug-breakpoint": {
+   "fontCharacter": "\\E023",
+   "fontId": "glass-icons"
+  },
+  "git-commit": {
+   "fontCharacter": "\\E047",
+   "fontId": "glass-icons"
+  },
+  "git-merge": {
+   "fontCharacter": "\\E049",
+   "fontId": "glass-icons"
+  },
+  "git-compare": {
+   "fontCharacter": "\\E048",
+   "fontId": "glass-icons"
+  },
+  "git-pull-request": {
+   "fontCharacter": "\\E04A",
+   "fontId": "glass-icons"
+  },
+  "git-branch": {
+   "fontCharacter": "\\E046",
+   "fontId": "glass-icons"
+  },
+  "repo": {
+   "fontCharacter": "\\E00D",
+   "fontId": "glass-icons"
+  },
+  "tag": {
+   "fontCharacter": "\\E092",
+   "fontId": "glass-icons"
+  },
+  "bookmark": {
+   "fontCharacter": "\\E00F",
+   "fontId": "glass-icons"
+  },
+  "terminal": {
+   "fontCharacter": "\\E094",
+   "fontId": "glass-icons"
+  },
+  "collapse-all": {
+   "fontCharacter": "\\E020",
+   "fontId": "glass-icons"
+  },
+  "expand-all": {
+   "fontCharacter": "\\E022",
+   "fontId": "glass-icons"
+  },
+  "arrow-up": {
+   "fontCharacter": "\\E006",
+   "fontId": "glass-icons"
+  },
+  "arrow-down": {
+   "fontCharacter": "\\E002",
+   "fontId": "glass-icons"
+  },
+  "arrow-left": {
+   "fontCharacter": "\\E004",
+   "fontId": "glass-icons"
+  },
+  "arrow-right": {
+   "fontCharacter": "\\E005",
+   "fontId": "glass-icons"
+  },
+  "arrow-small-right": {
+   "fontCharacter": "\\E005",
+   "fontId": "glass-icons"
+  },
+  "link-external": {
+   "fontCharacter": "\\E035",
+   "fontId": "glass-icons"
+  },
+  "link": {
+   "fontCharacter": "\\E057",
+   "fontId": "glass-icons"
+  },
+  "cloud": {
+   "fontCharacter": "\\E02C",
+   "fontId": "glass-icons"
+  },
+  "chrome-minimize": {
+   "fontCharacter": "\\E067",
+   "fontId": "glass-icons"
+  },
+  "chrome-maximize": {
+   "fontCharacter": "\\E08E",
+   "fontId": "glass-icons"
+  },
+  "chrome-restore": {
+   "fontCharacter": "\\E030",
+   "fontId": "glass-icons"
+  },
+  "screen-full": {
+   "fontCharacter": "\\E062",
+   "fontId": "glass-icons"
+  },
+  "screen-normal": {
+   "fontCharacter": "\\E066",
+   "fontId": "glass-icons"
+  },
+  "list-flat": {
+   "fontCharacter": "\\E058",
+   "fontId": "glass-icons"
+  },
+  "list-tree": {
+   "fontCharacter": "\\E05A",
+   "fontId": "glass-icons"
+  },
+  "sparkle": {
+   "fontCharacter": "\\E08D",
+   "fontId": "glass-icons"
+  },
+  "comment": {
+   "fontCharacter": "\\E064",
+   "fontId": "glass-icons"
+  },
+  "comment-discussion": {
+   "fontCharacter": "\\E065",
+   "fontId": "glass-icons"
+  },
+  "globe": {
+   "fontCharacter": "\\E04B",
+   "fontId": "glass-icons"
+  },
+  "key": {
+   "fontCharacter": "\\E053",
+   "fontId": "glass-icons"
+  },
+  "tools": {
+   "fontCharacter": "\\E0A2",
+   "fontId": "glass-icons"
+  },
+  "zoom-in": {
+   "fontCharacter": "\\E0A5",
+   "fontId": "glass-icons"
+  },
+  "zoom-out": {
+   "fontCharacter": "\\E0A6",
+   "fontId": "glass-icons"
+  },
+  "dashboard": {
+   "fontCharacter": "\\E054",
+   "fontId": "glass-icons"
+  },
+  "table": {
+   "fontCharacter": "\\E091",
+   "fontId": "glass-icons"
+  },
+  "json": {
+   "fontCharacter": "\\E012",
+   "fontId": "glass-icons"
+  },
+  "code": {
+   "fontCharacter": "\\E02D",
+   "fontId": "glass-icons"
+  },
+  "clock": {
+   "fontCharacter": "\\E02B",
+   "fontId": "glass-icons"
+  },
+  "calendar": {
+   "fontCharacter": "\\E015",
+   "fontId": "glass-icons"
+  },
+  "inbox": {
+   "fontCharacter": "\\E051",
+   "fontId": "glass-icons"
+  },
+  "package": {
+   "fontCharacter": "\\E06C",
+   "fontId": "glass-icons"
+  },
+  "database": {
+   "fontCharacter": "\\E031",
+   "fontId": "glass-icons"
+  },
+  "server": {
+   "fontCharacter": "\\E08A",
+   "fontId": "glass-icons"
+  },
+  "lightbulb": {
+   "fontCharacter": "\\E056",
+   "fontId": "glass-icons"
+  },
+  "rocket": {
+   "fontCharacter": "\\E083",
+   "fontId": "glass-icons"
+  },
+  "person": {
+   "fontCharacter": "\\E09B",
+   "fontId": "glass-icons"
+  },
+  "organization": {
+   "fontCharacter": "\\E09C",
+   "fontId": "glass-icons"
+  },
+  "sign-in": {
+   "fontCharacter": "\\E05F",
+   "fontId": "glass-icons"
+  },
+  "sign-out": {
+   "fontCharacter": "\\E060",
+   "fontId": "glass-icons"
+  },
+  "verified": {
+   "fontCharacter": "\\E008",
+   "fontId": "glass-icons"
+  },
+  "target": {
+   "fontCharacter": "\\E093",
+   "fontId": "glass-icons"
+  },
+  "diff": {
+   "fontCharacter": "\\E032",
+   "fontId": "glass-icons"
+  },
+  "replace": {
+   "fontCharacter": "\\E081",
+   "fontId": "glass-icons"
+  },
+  "case-sensitive": {
+   "fontCharacter": "\\E016",
+   "fontId": "glass-icons"
+  },
+  "whole-word": {
+   "fontCharacter": "\\E0A1",
+   "fontId": "glass-icons"
+  },
+  "regex": {
+   "fontCharacter": "\\E080",
+   "fontId": "glass-icons"
+  },
+  "preserve-case": {
+   "fontCharacter": "\\E017",
+   "fontId": "glass-icons"
+  },
+  "go-to-file": {
+   "fontCharacter": "\\E03C",
+   "fontId": "glass-icons"
+  },
+  "search-stop": {
+   "fontCharacter": "\\E089",
+   "fontId": "glass-icons"
+  },
+  "mail": {
+   "fontCharacter": "\\E061",
+   "fontId": "glass-icons"
+  },
+  "clear-all": {
+   "fontCharacter": "\\E05B",
+   "fontId": "glass-icons"
+  },
+  "close-all": {
+   "fontCharacter": "\\E0A3",
+   "fontId": "glass-icons"
+  },
+  "discard": {
+   "fontCharacter": "\\E098",
+   "fontId": "glass-icons"
+  },
+  "reply": {
+   "fontCharacter": "\\E082",
+   "fontId": "glass-icons"
+  },
+  "redo": {
+   "fontCharacter": "\\E07D",
+   "fontId": "glass-icons"
+  },
+  "fold": {
+   "fontCharacter": "\\E041",
+   "fontId": "glass-icons"
+  },
+  "unfold": {
+   "fontCharacter": "\\E099",
+   "fontId": "glass-icons"
+  },
+  "fold-down": {
+   "fontCharacter": "\\E01F",
+   "fontId": "glass-icons"
+  },
+  "fold-up": {
+   "fontCharacter": "\\E021",
+   "fontId": "glass-icons"
+  },
+  "move": {
+   "fontCharacter": "\\E06A",
+   "fontId": "glass-icons"
+  },
+  "grabber": {
+   "fontCharacter": "\\E04C",
+   "fontId": "glass-icons"
+  },
+  "gripper": {
+   "fontCharacter": "\\E04C",
+   "fontId": "glass-icons"
+  },
+  "loading": {
+   "fontCharacter": "\\E05C",
+   "fontId": "glass-icons"
+  },
+  "sync-ignored": {
+   "fontCharacter": "\\E07F",
+   "fontId": "glass-icons"
+  },
+  "stop-circle": {
+   "fontCharacter": "\\E028",
+   "fontId": "glass-icons"
+  },
+  "play-circle": {
+   "fontCharacter": "\\E027",
+   "fontId": "glass-icons"
+  },
+  "circle-filled": {
+   "fontCharacter": "\\E023",
+   "fontId": "glass-icons"
+  },
+  "circle-large": {
+   "fontCharacter": "\\E023",
+   "fontId": "glass-icons"
+  },
+  "circle-large-filled": {
+   "fontCharacter": "\\E023",
+   "fontId": "glass-icons"
+  },
+  "music": {
+   "fontCharacter": "\\E06B",
+   "fontId": "glass-icons"
+  },
+  "mute": {
+   "fontCharacter": "\\E09F",
+   "fontId": "glass-icons"
+  },
+  "unmute": {
+   "fontCharacter": "\\E09E",
+   "fontId": "glass-icons"
+  },
+  "megaphone": {
+   "fontCharacter": "\\E063",
+   "fontId": "glass-icons"
+  },
+  "broadcast": {
+   "fontCharacter": "\\E07C",
+   "fontId": "glass-icons"
+  },
+  "flame": {
+   "fontCharacter": "\\E03F",
+   "fontId": "glass-icons"
+  },
+  "zap": {
+   "fontCharacter": "\\E0A4",
+   "fontId": "glass-icons"
+  },
+  "symbol-method": {
+   "fontCharacter": "\\E011",
+   "fontId": "glass-icons"
+  },
+  "symbol-class": {
+   "fontCharacter": "\\E02F",
+   "fontId": "glass-icons"
+  },
+  "symbol-field": {
+   "fontCharacter": "\\E092",
+   "fontId": "glass-icons"
+  },
+  "symbol-variable": {
+   "fontCharacter": "\\E09D",
+   "fontId": "glass-icons"
+  },
+  "symbol-function": {
+   "fontCharacter": "\\E08F",
+   "fontId": "glass-icons"
+  },
+  "symbol-namespace": {
+   "fontCharacter": "\\E012",
+   "fontId": "glass-icons"
+  },
+  "symbol-property": {
+   "fontCharacter": "\\E0A2",
+   "fontId": "glass-icons"
+  }
+ }
+}

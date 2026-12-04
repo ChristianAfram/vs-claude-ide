@@ -1,0 +1,2 @@
+- [Who the garden notes are for](audience.md) — Sam's sister, not the studio clients
+- [Watering plan](watering.md) — the weekly plan and the one rule

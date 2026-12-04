@@ -1,0 +1,505 @@
+/*---------------------------------------------------------------------------------------------
+ *  VS claude glass look. Part of the VS claude fork (not upstream).
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *
+ *  Everything here is scoped to `.vsc-glass`, a class the contribution puts on the workbench only
+ *  while the "Graphite Glass" colour theme is active and `vsClaude.glass.enabled` is on. Without
+ *  the class none of these rules match, which gives the stock look back with nothing left over.
+ *  Tokens: docs/LOOK.md. Only transform and opacity animate.
+ *--------------------------------------------------------------------------------------------*/
+
+.monaco-workbench.vsc-glass {
+	--vsc-radius-control: 8px;
+	--vsc-radius-card: 14px;
+	--vsc-radius-popup: 16px;
+	--vsc-gap: 8px;
+	--vsc-blur-in: 12px;
+	--vsc-blur-pop: 20px;
+	--vsc-alpha-chrome: 0.62;
+	--vsc-alpha-editor: 0.92;
+	--vsc-alpha-popup: 0.82;
+	--vsc-base: #2A2A2C;
+	--vsc-hairline: 1px solid rgba(255, 255, 255, 0.08);
+	--vsc-shadow-1: 0 1px 2px rgba(0, 0, 0, .30), 0 2px 8px rgba(0, 0, 0, .18);
+	--vsc-shadow-2: 0 4px 12px rgba(0, 0, 0, .28), 0 12px 32px rgba(0, 0, 0, .22);
+	--vsc-shadow-3: 0 8px 24px rgba(0, 0, 0, .35), 0 24px 64px rgba(0, 0, 0, .30);
+	--vsc-accent: #D97757;
+	--vsc-text: rgba(255, 255, 255, .92);
+	--vsc-text-2: rgba(255, 255, 255, .64);
+	--vsc-text-3: rgba(255, 255, 255, .42);
+	--vsc-motion-fast: 100ms;
+	--vsc-motion-base: 180ms;
+	--vsc-motion-slow: 280ms;
+	--vsc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--vsc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Reduced transparency, or a window that was not created transparent: the same look on solid surfaces. */
+.monaco-workbench.vsc-glass.vsc-glass-opaque {
+	--vsc-alpha-chrome: 1;
+	--vsc-alpha-editor: 1;
+	--vsc-alpha-popup: 1;
+}
+
+/* ===== Window: let the desktop show through. The body paints the splash colour before the workbench loads. ===== */
+body.vsc-glass-window {
+	background-color: transparent !important;
+}
+
+body.vsc-glass-window.vsc-glass-solid {
+	background-color: #2A2A2C !important;
+}
+
+.monaco-workbench.vsc-glass {
+	background-color: transparent !important;
+}
+
+.monaco-workbench.vsc-glass.vsc-glass-opaque {
+	background-color: var(--vsc-base) !important;
+}
+
+/* The workbench grid paints its own background (the stock gap colour); in glass the gaps are the desktop. */
+.monaco-workbench.vsc-glass > .monaco-grid-view {
+	background-color: transparent !important;
+}
+
+.monaco-workbench.vsc-glass.vsc-glass-opaque > .monaco-grid-view {
+	background-color: color-mix(in srgb, var(--vsc-base), black 26%) !important;
+}
+
+/* ===== Window controls: traffic lights on the left (GNOME button-layout 'close,minimize,maximize:'). =====
+   The HTML controls are the VS claude default on Linux for every theme (the overlay is not drawn on a transparent window).
+   The layout is fixed here; it is not read from GNOME (the renderer cannot read gsettings). */
+.monaco-workbench.linux:not(.fullscreen) .part.titlebar .titlebar-left {
+	padding-left: 80px; /* 12px + 3 dots of 13px + 2 gaps of 8px + 12px */
+}
+
+.monaco-workbench.linux .part.titlebar .titlebar-container {
+	position: relative;
+}
+
+.monaco-workbench.linux .part.titlebar .titlebar-right .window-controls-container:not(.wco-enabled) {
+	position: absolute;
+	left: 12px;
+	top: 0;
+	width: auto;
+	height: 100%;
+	align-items: center;
+	gap: 8px;
+}
+
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-icon {
+	position: relative;
+	flex: none;
+	width: 13px;
+	height: 13px;
+	padding: 0;
+	border-radius: 50%;
+	background-color: var(--vsc-dot, #888);
+	box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.28);
+	color: transparent;
+	font-size: 0;
+	transition: background-color var(--vsc-motion-fast) var(--vsc-ease);
+}
+
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-close { --vsc-dot: #ff5f57; order: 1; }
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-minimize { --vsc-dot: #febc2e; order: 2; }
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-max-restore { --vsc-dot: #28c840; order: 3; }
+
+/* Glyphs: hidden until the pointer is over the group */
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-icon::before {
+	content: '';
+	position: absolute;
+	inset: 2px;
+	width: auto;
+	height: auto;
+	line-height: 0;
+	background-color: rgba(0, 0, 0, 0.55);
+	opacity: 0;
+	transition: opacity var(--vsc-motion-fast) var(--vsc-ease);
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	-webkit-mask-position: center;
+}
+
+.monaco-workbench.linux .part.titlebar .window-controls-container:hover > .window-icon::before {
+	opacity: 1;
+}
+
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-close::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5'/%3E%3C/svg%3E"); }
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-minimize::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1.5 5H8.5'/%3E%3C/svg%3E"); }
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-max-restore::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 1.5V8.5M1.5 5H8.5'/%3E%3C/svg%3E"); }
+
+/* The hover colours of the stock controls must not apply to dots */
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-icon:hover,
+.monaco-workbench.linux .part.titlebar .window-controls-container > .window-icon.window-close:hover {
+	background-color: var(--vsc-dot) !important;
+	color: transparent;
+}
+
+/* Unfocused window: neutral dots, like macOS */
+.monaco-workbench.linux .part.titlebar.inactive .window-controls-container > .window-icon,
+.monaco-workbench.linux .part.titlebar.inactive .window-controls-container > .window-icon:hover {
+	background-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.monaco-workbench.linux .part.titlebar.inactive .window-controls-container:not(:hover) > .window-icon::before {
+	opacity: 0;
+}
+
+/* ===== Chrome: title bar, activity bar, status bar. Darker step of the base, chrome alpha. ===== */
+.monaco-workbench.vsc-glass .part.titlebar,
+.monaco-workbench.vsc-glass .part.titlebar .titlebar-container,
+.monaco-workbench.vsc-glass .part.titlebar .titlebar-center,
+.monaco-workbench.vsc-glass .part.titlebar .titlebar-left,
+.monaco-workbench.vsc-glass .part.titlebar .titlebar-right {
+	background-color: transparent !important;
+}
+
+.monaco-workbench.vsc-glass .part.titlebar {
+	background-color: color-mix(in srgb, color-mix(in srgb, var(--vsc-base), black 26%) calc(var(--vsc-alpha-chrome) * 100%), transparent) !important;
+	border-bottom: var(--vsc-hairline) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+	border-radius: var(--vsc-radius-card) var(--vsc-radius-card) 0 0;
+}
+
+.monaco-workbench.vsc-glass .part.titlebar::before,
+.monaco-workbench.vsc-glass .part.titlebar::after {
+	background: none !important;
+	backdrop-filter: none !important;
+}
+
+.monaco-workbench.vsc-glass .part.titlebar .command-center .action-item .action-label,
+.monaco-workbench.vsc-glass .part.titlebar .command-center .monaco-toolbar,
+.monaco-workbench.vsc-glass .part.titlebar .command-center-center {
+	border-radius: var(--vsc-radius-control) !important;
+}
+
+.monaco-workbench.vsc-glass .part.activitybar {
+	background-color: color-mix(in srgb, color-mix(in srgb, var(--vsc-base), black 26%) calc(var(--vsc-alpha-chrome) * 100%), transparent) !important;
+	border-radius: var(--vsc-radius-card) !important;
+	box-shadow: var(--vsc-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.monaco-workbench.vsc-glass:not(.nosidebar) .part.activitybar:not(.right) {
+	border-top-right-radius: 0 !important;
+	border-bottom-right-radius: 0 !important;
+}
+
+.monaco-workbench.vsc-glass .part.statusbar {
+	background-color: color-mix(in srgb, color-mix(in srgb, var(--vsc-base), black 26%) calc(var(--vsc-alpha-chrome) * 100%), transparent) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+	border-top: var(--vsc-hairline) !important;
+	/* The theme's coral stays as a thin line and on the remote item; the bar itself is glass. */
+	--vscode-statusBar-foreground: var(--vsc-text-2);
+	--vscode-statusBar-noFolderForeground: var(--vsc-text-2);
+	color: var(--vsc-text-2) !important;
+}
+
+.monaco-workbench.vsc-glass .part.statusbar .statusbar-item:not(.has-background-color):not(:has(a[style*="color"])),
+.monaco-workbench.vsc-glass .part.statusbar .statusbar-item:not(.has-background-color) a:not([style*="color"]) {
+	color: var(--vsc-text-2) !important;
+	transition: background-color var(--vsc-motion-fast) var(--vsc-ease), color var(--vsc-motion-fast) var(--vsc-ease);
+}
+
+/* Items that set their own colour or background (for example the cockpit's Live item, coral when on) keep it. */
+.monaco-workbench.vsc-glass .part.statusbar .statusbar-item:not(.has-background-color):not(:has(a[style*="color"])):hover,
+.monaco-workbench.vsc-glass .part.statusbar .statusbar-item:not(.has-background-color):hover a:not([style*="color"]) {
+	color: var(--vsc-text) !important;
+}
+
+.monaco-workbench.vsc-glass .part.statusbar .statusbar-item.remote-kind,
+.monaco-workbench.vsc-glass .part.statusbar .statusbar-item.has-background-color {
+	border-radius: var(--vsc-radius-control);
+}
+
+/* ===== Floating cards: side bars, panel, editor ===== */
+.monaco-workbench.vsc-glass .part.sidebar,
+.monaco-workbench.vsc-glass .part.auxiliarybar,
+.monaco-workbench.vsc-glass .part.panel {
+	background-color: color-mix(in srgb, var(--vsc-base) calc(var(--vsc-alpha-chrome) * 100%), transparent) !important;
+	border: var(--vsc-hairline) !important;
+	border-radius: var(--vsc-radius-card) !important;
+	box-shadow: var(--vsc-shadow-2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* The primary side bar meets the activity bar rail flush: the facing corners stay square. */
+.monaco-workbench.vsc-glass:not(.noactivitybar) .part.sidebar.left {
+	border-left-color: transparent !important;
+	border-top-left-radius: 0 !important;
+	border-bottom-left-radius: 0 !important;
+}
+
+.monaco-workbench.vsc-glass .part.editor:not(.modal-editor-part) {
+	background-color: color-mix(in srgb, var(--vsc-base) calc(var(--vsc-alpha-editor) * 100%), transparent) !important;
+	border: var(--vsc-hairline) !important;
+	border-radius: var(--vsc-radius-card) !important;
+	box-shadow: var(--vsc-shadow-2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.monaco-workbench.vsc-glass .part.editor:not(.modal-editor-part) > .content,
+.monaco-workbench.vsc-glass .webview-overlay-content:not(.webview-overlay-modal) {
+	border-radius: calc(var(--vsc-radius-card) - 1px) !important;
+}
+
+/* What sits inside a card paints nothing of its own, so the card's alpha is the only one that counts. */
+.monaco-workbench.vsc-glass .part.editor > .content,
+.monaco-workbench.vsc-glass .part.editor .editor-group-container,
+.monaco-workbench.vsc-glass .part.editor .editor-container,
+.monaco-workbench.vsc-glass .part.editor .monaco-editor,
+.monaco-workbench.vsc-glass .part.editor .monaco-editor-background,
+.monaco-workbench.vsc-glass .part.editor .monaco-editor .margin,
+.monaco-workbench.vsc-glass .part.editor .monaco-editor .inputarea.ime-input,
+.monaco-workbench.vsc-glass .part.editor .tabs-and-actions-container,
+.monaco-workbench.vsc-glass .part.editor .title,
+.monaco-workbench.vsc-glass .part.editor .breadcrumbs-control,
+.monaco-workbench.vsc-glass .part.editor .monaco-grid-view,
+.monaco-workbench.vsc-glass .part.editor .monaco-split-view2,
+.monaco-workbench.vsc-glass .part.editor .monaco-editor .sticky-widget {
+	background-color: transparent !important;
+}
+
+.monaco-workbench.vsc-glass .part.sidebar .composite.title,
+.monaco-workbench.vsc-glass .part.sidebar .content,
+.monaco-workbench.vsc-glass .part.auxiliarybar .composite.title,
+.monaco-workbench.vsc-glass .part.auxiliarybar .content,
+.monaco-workbench.vsc-glass .part.panel .composite.title,
+.monaco-workbench.vsc-glass .part.panel .content,
+.monaco-workbench.vsc-glass .part.sidebar .pane-header,
+.monaco-workbench.vsc-glass .part.panel .pane-header,
+.monaco-workbench.vsc-glass .part.sidebar .monaco-list,
+.monaco-workbench.vsc-glass .part.sidebar .monaco-pane-view,
+.monaco-workbench.vsc-glass .part.sidebar .split-view-view,
+.monaco-workbench.vsc-glass .part.panel .monaco-list,
+.monaco-workbench.vsc-glass .part.panel .monaco-pane-view {
+	background-color: transparent !important;
+}
+
+/* ===== Tabs: pill shape, soft hover, the active one carries a sliding indicator ===== */
+.monaco-workbench.vsc-glass .part.editor .tabs-and-actions-container {
+	position: relative;
+	border-bottom: var(--vsc-hairline) !important;
+	border-radius: calc(var(--vsc-radius-card) - 1px) calc(var(--vsc-radius-card) - 1px) 0 0;
+}
+
+.monaco-workbench.vsc-glass .part.editor .tab {
+	border-radius: var(--vsc-radius-control) var(--vsc-radius-control) 0 0 !important;
+	background-color: transparent !important;
+	color: var(--vsc-text-2) !important;
+	transition: background-color var(--vsc-motion-base) var(--vsc-ease), color var(--vsc-motion-base) var(--vsc-ease);
+}
+
+.monaco-workbench.vsc-glass .part.editor .tab:hover {
+	background-color: rgba(255, 255, 255, 0.06) !important;
+	color: var(--vsc-text) !important;
+}
+
+.monaco-workbench.vsc-glass .part.editor .tab.active {
+	background-color: rgba(255, 255, 255, 0.08) !important;
+	color: #fff !important;
+}
+
+/* The theme's own top border on the active tab gives way to the sliding line. */
+.monaco-workbench.vsc-glass .part.editor .tab.active .tab-border-top-container,
+.monaco-workbench.vsc-glass .part.editor .tab .tab-border-top-container {
+	display: none !important;
+}
+
+.monaco-workbench.vsc-glass .vsc-tab-indicator {
+	position: absolute;
+	left: 0;
+	bottom: -1px;
+	width: 100px;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--vsc-accent);
+	transform-origin: 0 50%;
+	pointer-events: none;
+	z-index: 5;
+	transition: transform var(--vsc-motion-base) var(--vsc-ease), opacity var(--vsc-motion-base) var(--vsc-ease);
+}
+
+.monaco-workbench.vsc-glass:not(.vsc-motion-rich):not(.vsc-motion-subtle) .vsc-tab-indicator {
+	transition: none;
+}
+
+/* ===== Lists and trees: rounded rows, soft hover and selection ===== */
+.monaco-workbench.vsc-glass .monaco-list .monaco-list-row {
+	border-radius: var(--vsc-radius-control);
+	transition: background-color var(--vsc-motion-fast) var(--vsc-ease);
+}
+
+.monaco-workbench.vsc-glass .monaco-list .monaco-list-row.selected,
+.monaco-workbench.vsc-glass .monaco-list .monaco-list-row.focused {
+	transition-duration: var(--vsc-motion-base);
+}
+
+/* ===== Editor widgets over the code ===== */
+.monaco-workbench.vsc-glass .monaco-editor .suggest-widget,
+.monaco-workbench.vsc-glass .monaco-editor .find-widget,
+.monaco-workbench.vsc-glass .monaco-editor .parameter-hints-widget,
+.monaco-workbench.vsc-glass .monaco-editor .rename-box {
+	border-radius: var(--vsc-radius-control) !important;
+	box-shadow: var(--vsc-shadow-2) !important;
+	border: var(--vsc-hairline) !important;
+}
+
+/* ===== Popups: quick input, menus, hovers, notifications, dialogs. blur-pop, alpha-popup, radius-popup, shadow-3. ===== */
+.monaco-workbench.vsc-glass {
+	--modern-ui-glass-opacity: calc(var(--vsc-alpha-popup) * 100%) !important;
+}
+
+.monaco-workbench.vsc-glass .quick-input-widget:not(.quick-input-widget-overlay),
+.monaco-workbench.vsc-glass .action-widget,
+.monaco-workbench.vsc-glass .monaco-resizable-hover,
+.monaco-workbench.vsc-glass .monaco-hover:not(.monaco-resizable-hover > .monaco-hover),
+.monaco-workbench.vsc-glass .notifications-center,
+.monaco-workbench.vsc-glass .notifications-toasts .notification-toast,
+.monaco-workbench.vsc-glass .monaco-dialog-modal-block .dialog-shadow,
+.monaco-workbench.vsc-glass .context-view .monaco-menu {
+	border-radius: var(--vsc-radius-popup) !important;
+	box-shadow: var(--vsc-shadow-3) !important;
+	border: var(--vsc-hairline) !important;
+}
+
+.monaco-workbench.vsc-glass .context-view .monaco-menu {
+	background-color: color-mix(in srgb, #38383B calc(var(--vsc-alpha-popup) * 100%), transparent) !important;
+	backdrop-filter: blur(var(--vsc-blur-pop));
+	padding: 4px;
+}
+
+.monaco-workbench.vsc-glass .monaco-menu .monaco-action-bar .action-item .action-menu-item {
+	border-radius: var(--vsc-radius-control);
+}
+
+.monaco-workbench.vsc-glass .notifications-toasts .notification-toast {
+	overflow: hidden;
+}
+
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .quick-input-widget:not(.quick-input-widget-overlay)::before,
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .action-widget::before,
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .monaco-hover::before,
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .monaco-resizable-hover::before,
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .notifications-center::before,
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .notifications-toasts .notification-toast::before,
+.monaco-workbench.vsc-glass.modern-ui-frosted-glass .monaco-dialog-modal-block .dialog-shadow::before {
+	backdrop-filter: blur(var(--vsc-blur-pop)) !important;
+}
+
+.monaco-workbench.vsc-glass .quick-input-widget .quick-input-list .monaco-list-row {
+	border-radius: var(--vsc-radius-control);
+}
+
+/* ===== Buttons and controls: press feedback ===== */
+.monaco-workbench.vsc-glass .monaco-button,
+.monaco-workbench.vsc-glass .monaco-text-button {
+	border-radius: var(--vsc-radius-control) !important;
+}
+
+.monaco-workbench.vsc-glass .monaco-inputbox,
+.monaco-workbench.vsc-glass .monaco-select-box,
+.monaco-workbench.vsc-glass .monaco-custom-toggle {
+	border-radius: var(--vsc-radius-control) !important;
+}
+
+.monaco-workbench.vsc-glass .monaco-action-bar .action-item .action-label {
+	border-radius: var(--vsc-radius-control);
+	transition: background-color var(--vsc-motion-fast) var(--vsc-ease), transform var(--vsc-motion-fast) var(--vsc-ease);
+}
+
+/* ===== Motion. Rich: things enter with a short rise or scale. Subtle: only feedback. Off or reduced: nothing. ===== */
+@keyframes vsc-rise {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: none; }
+}
+
+@keyframes vsc-pop {
+	from { transform: translateY(-8px) scale(0.98); }
+	to { transform: none; }
+}
+
+@keyframes vsc-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes vsc-toast {
+	from { transform: translateX(16px) scale(0.98); }
+	to { transform: none; }
+}
+
+.monaco-workbench.vsc-glass.monaco-enable-motion:is(.vsc-motion-rich, .vsc-motion-subtle) .monaco-button:active,
+.monaco-workbench.vsc-glass.monaco-enable-motion:is(.vsc-motion-rich, .vsc-motion-subtle) .monaco-action-bar .action-item .action-label:active {
+	transform: scale(0.96);
+}
+
+/* The host only moves (transform), so its blur stays connected to the workbench backdrop; the content inside fades. */
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .quick-input-widget:not(.quick-input-widget-overlay) {
+	animation: vsc-pop var(--vsc-motion-slow) var(--vsc-ease) !important;
+}
+
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .quick-input-widget:not(.quick-input-widget-overlay) > * {
+	animation: vsc-fade var(--vsc-motion-slow) var(--vsc-ease) both;
+}
+
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .notifications-toasts .notification-toast:not(.notification-fade-in-done) {
+	animation: vsc-toast var(--vsc-motion-slow) var(--vsc-ease);
+}
+
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .context-view .monaco-menu {
+	animation: vsc-pop var(--vsc-motion-base) var(--vsc-ease);
+	transform-origin: top left;
+}
+
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .monaco-hover {
+	animation: vsc-fade var(--vsc-motion-base) var(--vsc-ease);
+}
+
+/* Lists inside popups stagger in: 20 ms per row, first 8 rows. */
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .quick-input-widget .quick-input-list .monaco-list-row:nth-child(-n+8),
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .context-view .monaco-menu .action-item:nth-child(-n+8) {
+	animation: vsc-rise var(--vsc-motion-base) var(--vsc-ease) both;
+}
+
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(1) { animation-delay: 0ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(2) { animation-delay: 20ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(3) { animation-delay: 40ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(4) { animation-delay: 60ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(5) { animation-delay: 80ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(6) { animation-delay: 100ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(7) { animation-delay: 120ms; }
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich :is(.quick-input-list .monaco-list-row, .monaco-menu .action-item):nth-child(8) { animation-delay: 140ms; }
+
+/* Cards fade in their border and shadow on first paint of a part (the part grid already moves them). */
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .part.sidebar,
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .part.auxiliarybar,
+.monaco-workbench.vsc-glass.monaco-enable-motion.vsc-motion-rich .part.panel {
+	transition: border-color var(--vsc-motion-slow) var(--vsc-ease), box-shadow var(--vsc-motion-slow) var(--vsc-ease);
+}
+
+/* Motion is switched off by the setting or by workbench.reduceMotion (no .monaco-enable-motion). */
+.monaco-workbench.vsc-glass:not(.monaco-enable-motion) *,
+.monaco-workbench.vsc-glass:not(.monaco-enable-motion) *::before,
+.monaco-workbench.vsc-glass:not(.monaco-enable-motion) *::after {
+	animation-duration: 0s !important;
+	animation-delay: 0s !important;
+	transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.monaco-workbench.vsc-glass *,
+	.monaco-workbench.vsc-glass *::before,
+	.monaco-workbench.vsc-glass *::after {
+		animation-duration: 0s !important;
+		animation-delay: 0s !important;
+		transition-duration: 0s !important;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.monaco-workbench.vsc-glass {
+		--vsc-alpha-chrome: 1;
+		--vsc-alpha-editor: 1;
+		--vsc-alpha-popup: 1;
+	}
+}

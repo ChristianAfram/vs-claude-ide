@@ -1,0 +1,28 @@
+{
+  "name": "graphite-glass-icons",
+  "displayName": "Graphite Glass Icons",
+  "description": "Soft, rounded icons for the activity bar, UI and file tree: a Lucide-based product icon theme and a calm, colourful file icon theme.",
+  "version": "0.1.0",
+  "publisher": "vs-claude",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "icons",
+    "icon theme",
+    "product icons",
+    "file icons",
+    "glass",
+    "graphite",
+    "rounded"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://example.invalid/graphite-glass-icons"
+  }
+}

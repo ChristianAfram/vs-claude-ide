@@ -1,0 +1,2 @@
+{"type":"user","cwd":"/home/u/two","timestamp":"2026-12-04T09:00:00.000Z","message":{"role":"user","content":[{"type":"text","text":"No title here, this first message is deliberately long so that it gets cut at sixty characters for the label"}]}}
+{"type":"assistant","timestamp":"2026-12-04T09:00:09.000Z","message":{"role":"assistant","content":[]}}

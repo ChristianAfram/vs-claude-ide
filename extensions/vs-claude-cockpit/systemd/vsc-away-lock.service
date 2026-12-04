@@ -1,0 +1,19 @@
+[Unit]
+Description=VS claude Away inbox: start queued jobs the moment the screen locks
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/vs-claude-toolchain/node-v24.22.3-linux-x64/bin/node %h/Projects/vs-claude/extensions/vs-claude-cockpit/bin/vsc-away.js watch-lock
+Restart=always
+RestartSec=5
+# Only watches the lock signal and starts a normal tick; jobs run in their own scopes and are not part of this service.
+KillMode=process
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=graphical-session.target

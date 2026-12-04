@@ -1,0 +1,8 @@
+{
+	"chat.disableAIFeatures": true,
+	"chat.commandCenter.enabled": false,
+	"claudeCode.preferredLocation": "sidebar",
+	"workbench.startupEditor": "none",
+	"workbench.secondarySideBar.defaultVisibility": "visible",
+	"workbench.colorTheme": "Graphite Glass"
+}

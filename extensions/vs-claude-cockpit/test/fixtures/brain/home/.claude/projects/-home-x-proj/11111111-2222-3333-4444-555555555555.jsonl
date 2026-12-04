@@ -1,0 +1,7 @@
+{"type":"session-owner","sessionId":"11111111-2222-3333-4444-555555555555"}
+{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":[{"type":"text","text":"Please ask Lena about the \"hard rule\" and <b>bold</b>"}]},"timestamp":"2026-12-03T10:00:00.000Z","cwd":"/home/x/proj","sessionId":"11111111-2222-3333-4444-555555555555"}
+{"type":"ai-title","aiTitle":"Talk about Lena","sessionId":"11111111-2222-3333-4444-555555555555"}
+{"parentUuid":"a","isSidechain":false,"message":{"model":"m","role":"assistant","content":[{"type":"text","text":"Sure. Lena will hear it. Key sk-abcdefghijklmnop1234 is secret"},{"type":"tool_use","id":"t","name":"Bash","input":{"command":"echo lena"}}],"type":"message"},"type":"assistant","timestamp":"2026-12-03T10:01:00.000Z"}
+{"parentUuid":"b","type":"user","message":{"role":"user","content":[{"tool_use_id":"t","type":"tool_result","content":"lena tool output must not match"}]},"timestamp":"2026-12-03T10:02:00.000Z"}
+{"parentUuid":"c","isSidechain":true,"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"lena from a sidechain"}]}}
+{"parentUuid":"d","isSidechain":false,"type":"user","message":{"role":"user","content":[{"type":"text","text":"Zażółć lena ÄÖÜ grüße"}]},"timestamp":"2026-12-03T10:03:00.000Z"}

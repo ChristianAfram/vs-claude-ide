@@ -1,0 +1,13 @@
+[Unit]
+Description=VS claude Away inbox runner (one pass: start at most one queued job)
+
+[Service]
+MemoryMax=1G
+MemorySwapMax=0
+TasksMax=256
+Type=oneshot
+# The job itself runs in its own transient scope (away-<id>.scope), so it outlives this pass; KillMode=process keeps systemd from touching it.
+KillMode=process
+Nice=10
+TimeoutStartSec=120
+ExecStart=%h/.local/share/vs-claude-toolchain/node-v24.22.3-linux-x64/bin/node %h/Projects/vs-claude/extensions/vs-claude-cockpit/bin/vsc-away.js tick

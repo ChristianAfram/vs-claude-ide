@@ -1,0 +1,9 @@
+{"type":"user","cwd":"/home/u/proj one","timestamp":"2026-12-03T10:00:00.000Z","message":{"role":"user","content":[{"type":"text","text":"first synthetic question"}]}}
+{"type":"assistant","timestamp":"2026-12-03T10:00:05.000Z","message":{"role":"assistant","content":[{"type":"text","text":"reply"}]}}
+{"type":"user","timestamp":"2026-12-03T10:01:00.000Z","message":{"role":"user","content":[{"type":"tool_result","content":"x"}]}}
+{"type":"user","timestamp":"2026-12-03T10:02:00.000Z","message":{"role":"user","content":"<command-name>x</command-name>"}}
+{"type":"user","timestamp":"2026-12-03T10:03:00.000Z","message":{"role":"user","content":"second question as plain string"}}
+{"type":"ai-title","aiTitle":"Old title","sessionId":"aaaa1111"}
+not json at all
+{"type":"ai-title","aiTitle":"Latest synthetic title","sessionId":"aaaa1111"}
+{"type":"assistant","timestamp":"2026-12-03T10:04:00.000Z","message":{"role":"assistant","content":[]}}

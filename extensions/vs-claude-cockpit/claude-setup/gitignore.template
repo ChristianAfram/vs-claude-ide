@@ -1,0 +1,9 @@
+# Allow-list: ignore everything, then allow only the brain files. Credentials, settings and session logs never enter the history.
+/*
+!/.gitignore
+!/CLAUDE.md
+!/SOUL.md
+!/MEMORY.md
+!/knowledge/
+!/skills/
+!/agents/

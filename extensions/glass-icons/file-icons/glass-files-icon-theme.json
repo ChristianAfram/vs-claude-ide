@@ -1,0 +1,252 @@
+{
+ "iconDefinitions": {
+  "file-default": {
+   "iconPath": "./icons/file-default.svg"
+  },
+  "file-md": {
+   "iconPath": "./icons/file-md.svg"
+  },
+  "file-ts": {
+   "iconPath": "./icons/file-ts.svg"
+  },
+  "file-js": {
+   "iconPath": "./icons/file-js.svg"
+  },
+  "file-json": {
+   "iconPath": "./icons/file-json.svg"
+  },
+  "file-css": {
+   "iconPath": "./icons/file-css.svg"
+  },
+  "file-html": {
+   "iconPath": "./icons/file-html.svg"
+  },
+  "file-astro": {
+   "iconPath": "./icons/file-astro.svg"
+  },
+  "file-py": {
+   "iconPath": "./icons/file-py.svg"
+  },
+  "file-rs": {
+   "iconPath": "./icons/file-rs.svg"
+  },
+  "file-sh": {
+   "iconPath": "./icons/file-sh.svg"
+  },
+  "file-yml": {
+   "iconPath": "./icons/file-yml.svg"
+  },
+  "file-toml": {
+   "iconPath": "./icons/file-toml.svg"
+  },
+  "file-svg": {
+   "iconPath": "./icons/file-svg.svg"
+  },
+  "file-image": {
+   "iconPath": "./icons/file-image.svg"
+  },
+  "file-pdf": {
+   "iconPath": "./icons/file-pdf.svg"
+  },
+  "file-lock": {
+   "iconPath": "./icons/file-lock.svg"
+  },
+  "file-env": {
+   "iconPath": "./icons/file-env.svg"
+  },
+  "file-gitignore": {
+   "iconPath": "./icons/file-gitignore.svg"
+  },
+  "file-pkg": {
+   "iconPath": "./icons/file-pkg.svg"
+  },
+  "file-ts_config": {
+   "iconPath": "./icons/file-ts_config.svg"
+  },
+  "folder-default": {
+   "iconPath": "./icons/folder-default.svg"
+  },
+  "folder-default-open": {
+   "iconPath": "./icons/folder-default-open.svg"
+  },
+  "folder-src": {
+   "iconPath": "./icons/folder-src.svg"
+  },
+  "folder-src-open": {
+   "iconPath": "./icons/folder-src-open.svg"
+  },
+  "folder-claude": {
+   "iconPath": "./icons/folder-claude.svg"
+  },
+  "folder-claude-open": {
+   "iconPath": "./icons/folder-claude-open.svg"
+  },
+  "folder-docs": {
+   "iconPath": "./icons/folder-docs.svg"
+  },
+  "folder-docs-open": {
+   "iconPath": "./icons/folder-docs-open.svg"
+  },
+  "folder-test": {
+   "iconPath": "./icons/folder-test.svg"
+  },
+  "folder-test-open": {
+   "iconPath": "./icons/folder-test-open.svg"
+  },
+  "folder-node_modules": {
+   "iconPath": "./icons/folder-node_modules.svg"
+  },
+  "folder-node_modules-open": {
+   "iconPath": "./icons/folder-node_modules-open.svg"
+  },
+  "folder-git": {
+   "iconPath": "./icons/folder-git.svg"
+  },
+  "folder-git-open": {
+   "iconPath": "./icons/folder-git-open.svg"
+  },
+  "folder-public": {
+   "iconPath": "./icons/folder-public.svg"
+  },
+  "folder-public-open": {
+   "iconPath": "./icons/folder-public-open.svg"
+  },
+  "folder-assets": {
+   "iconPath": "./icons/folder-assets.svg"
+  },
+  "folder-assets-open": {
+   "iconPath": "./icons/folder-assets-open.svg"
+  }
+ },
+ "file": "file-default",
+ "folder": "folder-default",
+ "folderExpanded": "folder-default-open",
+ "rootFolder": "folder-default",
+ "rootFolderExpanded": "folder-default-open",
+ "fileExtensions": {
+  "md": "file-md",
+  "markdown": "file-md",
+  "mdx": "file-md",
+  "ts": "file-ts",
+  "tsx": "file-ts",
+  "mts": "file-ts",
+  "cts": "file-ts",
+  "js": "file-js",
+  "jsx": "file-js",
+  "mjs": "file-js",
+  "cjs": "file-js",
+  "json": "file-json",
+  "jsonc": "file-json",
+  "json5": "file-json",
+  "css": "file-css",
+  "scss": "file-css",
+  "less": "file-css",
+  "html": "file-html",
+  "htm": "file-html",
+  "astro": "file-astro",
+  "py": "file-py",
+  "pyi": "file-py",
+  "rs": "file-rs",
+  "sh": "file-sh",
+  "bash": "file-sh",
+  "zsh": "file-sh",
+  "fish": "file-sh",
+  "yml": "file-yml",
+  "yaml": "file-yml",
+  "toml": "file-toml",
+  "svg": "file-svg",
+  "png": "file-image",
+  "jpg": "file-image",
+  "jpeg": "file-image",
+  "gif": "file-image",
+  "webp": "file-image",
+  "avif": "file-image",
+  "ico": "file-image",
+  "bmp": "file-image",
+  "pdf": "file-pdf",
+  "lock": "file-lock",
+  "env": "file-env",
+  "gitignore": "file-gitignore",
+  "gitattributes": "file-gitignore"
+ },
+ "fileNames": {
+  "package.json": "file-pkg",
+  "package-lock.json": "file-lock",
+  "pnpm-lock.yaml": "file-lock",
+  "yarn.lock": "file-lock",
+  "cargo.lock": "file-lock",
+  ".gitignore": "file-gitignore",
+  ".gitattributes": "file-gitignore",
+  ".env": "file-env",
+  ".env.local": "file-env",
+  ".env.example": "file-env",
+  ".env.production": "file-env",
+  "tsconfig.json": "file-ts_config",
+  "jsconfig.json": "file-ts_config",
+  "cargo.toml": "file-toml",
+  "readme.md": "file-md"
+ },
+ "folderNames": {
+  "src": "folder-src",
+  "source": "folder-src",
+  "lib": "folder-src",
+  ".claude": "folder-claude",
+  "docs": "folder-docs",
+  "doc": "folder-docs",
+  "documentation": "folder-docs",
+  "test": "folder-test",
+  "tests": "folder-test",
+  "__tests__": "folder-test",
+  "spec": "folder-test",
+  "e2e": "folder-test",
+  "node_modules": "folder-node_modules",
+  ".git": "folder-git",
+  ".github": "folder-git",
+  "public": "folder-public",
+  "static": "folder-public",
+  "assets": "folder-assets",
+  "images": "folder-assets",
+  "img": "folder-assets",
+  "media": "folder-assets"
+ },
+ "folderNamesExpanded": {
+  "src": "folder-src-open",
+  "source": "folder-src-open",
+  "lib": "folder-src-open",
+  ".claude": "folder-claude-open",
+  "docs": "folder-docs-open",
+  "doc": "folder-docs-open",
+  "documentation": "folder-docs-open",
+  "test": "folder-test-open",
+  "tests": "folder-test-open",
+  "__tests__": "folder-test-open",
+  "spec": "folder-test-open",
+  "e2e": "folder-test-open",
+  "node_modules": "folder-node_modules-open",
+  ".git": "folder-git-open",
+  ".github": "folder-git-open",
+  "public": "folder-public-open",
+  "static": "folder-public-open",
+  "assets": "folder-assets-open",
+  "images": "folder-assets-open",
+  "img": "folder-assets-open",
+  "media": "folder-assets-open"
+ },
+ "languageIds": {
+  "markdown": "file-md",
+  "typescript": "file-ts",
+  "typescriptreact": "file-ts",
+  "javascript": "file-js",
+  "javascriptreact": "file-js",
+  "json": "file-json",
+  "jsonc": "file-json",
+  "css": "file-css",
+  "scss": "file-css",
+  "html": "file-html",
+  "python": "file-py",
+  "rust": "file-rs",
+  "shellscript": "file-sh",
+  "yaml": "file-yml",
+  "toml": "file-toml"
+ }
+}

@@ -1,0 +1,314 @@
+{
+  "name": "vs-claude-cockpit",
+  "displayName": "VS claude cockpit",
+  "description": "Shows the Claude system (Brain, Work, Sessions, Usage) in the side bar. Read-only except one task file.",
+  "version": "0.1.0",
+  "publisher": "vs-claude",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "restrictedConfigurations": ["vsClaude.claudeDir", "vsClaude.vaultPath", "vsClaude.graphPath", "vsClaude.away.enabled"]
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vsClaude",
+          "title": "VS claude",
+          "icon": "media/cockpit.svg"
+        }
+      ]
+    },
+    "views": {
+      "vsClaude": [
+        {
+          "id": "vsClaude.brain",
+          "name": "Brain",
+          "when": "!config.vsClaude.useCoreViews"
+        },
+        {
+          "id": "vsClaude.work",
+          "name": "Work",
+          "when": "!config.vsClaude.useCoreViews"
+        },
+        {
+          "id": "vsClaude.sessions",
+          "name": "Sessions",
+          "when": "!config.vsClaude.useCoreViews"
+        },
+        {
+          "id": "vsClaude.usage",
+          "name": "Usage",
+          "when": "!config.vsClaude.useCoreViews"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "vsClaude.home",
+        "title": "Home",
+        "category": "VS claude",
+        "icon": "$(home)"
+      },
+      {
+        "command": "vsClaude.openSkills",
+        "title": "Skills",
+        "category": "VS claude",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "vsClaude.openMemory",
+        "title": "Memory & Soul",
+        "category": "VS claude",
+        "icon": "$(heart)"
+      },
+      {
+        "command": "vsClaude.openKnowledge",
+        "title": "Knowledge library",
+        "category": "VS claude",
+        "icon": "$(library)"
+      },
+      {
+        "command": "vsClaude.openUsage",
+        "title": "Usage screen",
+        "category": "VS claude",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "vsClaude.openTasks",
+        "title": "Tasks board",
+        "category": "VS claude",
+        "icon": "$(tasklist)"
+      },
+      {
+        "command": "vsClaude.openSessions",
+        "title": "Sessions browser",
+        "category": "VS claude",
+        "icon": "$(history)"
+      },
+      {
+        "command": "vsClaude.openRadar",
+        "title": "Agent radar",
+        "category": "VS claude",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "vsClaude.openAway",
+        "title": "Away inbox",
+        "category": "VS claude",
+        "icon": "$(inbox)"
+      },
+      {
+        "command": "vsClaude.openFocus",
+        "title": "Focus",
+        "category": "VS claude",
+        "icon": "$(target)"
+      },
+      {
+        "command": "vsClaude.openBrain",
+        "title": "Ask my brain",
+        "category": "VS claude",
+        "icon": "$(search)"
+      },
+      {
+        "command": "vsClaude.setup",
+        "title": "Set up VS Claude",
+        "category": "VS claude",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "vsClaude.refresh",
+        "title": "Refresh",
+        "category": "VS claude",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "vsClaude.openGraph",
+        "title": "Knowledge map",
+        "category": "VS claude",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "vsClaude.newTask",
+        "title": "New task",
+        "category": "VS claude",
+        "icon": "$(add)"
+      },
+      {
+        "command": "vsClaude.copyResume",
+        "title": "Copy resume command",
+        "category": "VS claude",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "vsClaude.openSession",
+        "title": "Open session summary",
+        "category": "VS claude"
+      },
+      {
+        "command": "vsClaude.live.toggle",
+        "title": "Claude live: turn on or off",
+        "category": "VS claude",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "vsClaude.live.skip",
+        "title": "Claude live: finish typing now",
+        "category": "VS claude"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "vsClaude.home",
+          "when": "view == vsClaude.brain",
+          "group": "navigation@0"
+        },
+        {
+          "command": "vsClaude.openSkills",
+          "when": "view == vsClaude.brain",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vsClaude.openKnowledge",
+          "when": "view == vsClaude.brain",
+          "group": "navigation@2"
+        },
+        {
+          "command": "vsClaude.openMemory",
+          "when": "view == vsClaude.brain",
+          "group": "navigation@3"
+        },
+        {
+          "command": "vsClaude.openGraph",
+          "when": "view == vsClaude.brain",
+          "group": "navigation@4"
+        },
+        {
+          "command": "vsClaude.openUsage",
+          "when": "view == vsClaude.usage",
+          "group": "navigation@0"
+        },
+        {
+          "command": "vsClaude.newTask",
+          "when": "view == vsClaude.work",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vsClaude.openTasks",
+          "when": "view == vsClaude.work",
+          "group": "navigation@0"
+        },
+        {
+          "command": "vsClaude.openSessions",
+          "when": "view == vsClaude.sessions",
+          "group": "navigation@0"
+        },
+        {
+          "command": "vsClaude.refresh",
+          "when": "view =~ /^vsClaude\\.(brain|work|sessions|usage)$/",
+          "group": "navigation@9"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "vsClaude.copyResume",
+          "when": "view == vsClaude.sessions && viewItem == session",
+          "group": "inline"
+        },
+        {
+          "command": "vsClaude.copyResume",
+          "when": "view == vsClaude.sessions && viewItem == session",
+          "group": "1_session"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "vsClaude.openSession",
+          "when": "false"
+        },
+        {
+          "command": "vsClaude.copyResume",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "VS claude",
+      "properties": {
+        "vsClaude.claudeDir": {
+          "scope": "application",
+          "restricted": true,
+          "type": "string",
+          "default": "~/.claude",
+          "description": "Folder with the Claude system (skills, knowledge, sessions, usage)."
+        },
+        "vsClaude.vaultPath": {
+          "scope": "application",
+          "restricted": true,
+          "type": "string",
+          "default": "~/Notes",
+          "description": "Folder of Markdown notes (for example an Obsidian vault) with plans and tasks. Empty folders and missing folders are fine."
+        },
+        "vsClaude.userName": {
+          "scope": "application",
+          "type": "string",
+          "default": "",
+          "description": "Name shown in the Home greeting. Leave empty for a greeting without a name."
+        },
+        "vsClaude.graphPath": {
+          "scope": "application",
+          "restricted": true,
+          "type": "string",
+          "default": "~/.claude/graphify-out/graph.html",
+          "description": "HTML file shown by the Knowledge map button."
+        },
+        "vsClaude.away.enabled": {
+          "scope": "application",
+          "restricted": true,
+          "type": "boolean",
+          "default": false,
+          "description": "Away inbox: allow queueing and starting away jobs. Off until the runner's safety review is done; the screen shows a locked state."
+        },
+        "vsClaude.sounds": {
+          "type": "boolean",
+          "default": true,
+          "description": "Soft clicks when you tick a task (Tasks board, Focus, Claude column). Turn off for silence."
+        },
+        "vsClaude.live.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Claude live: open the file Claude writes and type it out live."
+        },
+        "vsClaude.live.speed": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "default": "real",
+          "description": "Typing speed: \"real\" follows Claude's measured speed, or a number of characters per second."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "chat.disableAIFeatures": true,
+      "chat.commandCenter.enabled": false,
+      "claudeCode.preferredLocation": "sidebar",
+      "workbench.startupEditor": "none",
+      "workbench.secondarySideBar.defaultVisibility": "visible"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+- [Menu layout rules](menu-layout.md) — the grid and type sizes the bakery menu must keep
+- [Client wants warm colours](warm-colours.md) — never grey, always a warm accent
+- [Opening hours](opening-hours.md) — where the hours live and who changes them
+- [Press kit link](press-kit.md) — one external folder with the logo files

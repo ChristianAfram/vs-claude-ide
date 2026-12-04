@@ -1,0 +1,2 @@
+# the brain tests read a fake home that has a .claude folder; the repository-wide rule that ignores .claude/ must not hide it
+!.claude/

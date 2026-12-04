@@ -1,0 +1,61 @@
+{
+  "name": "graphite-glass",
+  "displayName": "Graphite Glass",
+  "description": "A dark graphite theme with a coral accent, plus matching product icons and file icons. Shows its glass layers in VS claude.",
+  "version": "0.1.0",
+  "publisher": "vs-claude",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "dark",
+    "graphite",
+    "glass",
+    "coral",
+    "icons",
+    "icon theme",
+    "product icons",
+    "file icons"
+  ],
+  "galleryBanner": {
+    "color": "#1F1F21",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://example.invalid/REPLACE-ME/graphite-glass.git"
+  },
+  "scripts": {
+    "package": "node scripts/package-vsix.js"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "Graphite Glass",
+        "label": "Graphite Glass",
+        "uiTheme": "vs-dark",
+        "path": "./themes/graphite-glass-dark.json"
+      }
+    ],
+    "productIconThemes": [
+      {
+        "id": "graphite-glass-product-icons",
+        "label": "Graphite Glass Product Icons",
+        "path": "./product-icons/glass-icons-theme.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "graphite-glass-file-icons",
+        "label": "Graphite Glass File Icons",
+        "path": "./file-icons/glass-files-icon-theme.json"
+      }
+    ]
+  }
+}
