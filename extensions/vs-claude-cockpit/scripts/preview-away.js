@@ -7,7 +7,7 @@ const { makeNonce } = require('../src/home/homeHtml');
 const { templateList, STATUS_LABEL } = require('../src/data/away');
 const args = process.argv.slice(2);
 const T = require('./previewTheme')(args);
-const SCRATCH = '/tmp/claude-1000/s/418228083451/scratchpad';
+const SCRATCH = process.env.VSC_PREVIEW_DIR || require('os').tmpdir();
 const out = args.find(a => !a.startsWith('--')) || path.join(SCRATCH, 'away-preview.html');
 
 const mk = (id, title, status, o = {}) => Object.assign({ id, title, template: null, project: '~/Projects/vs-claude', status, statusLabel: STATUS_LABEL[status], created: 'today 13:02', started: '', ended: '', took: '', error: '', reason: '', unseen: false, web: false, branch: '', prompt: 'Look at the failing contact form and fix it. Run the tests.', endedAt: 0, createdAt: 0 }, o);

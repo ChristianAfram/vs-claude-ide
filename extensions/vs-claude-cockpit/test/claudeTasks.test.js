@@ -4,12 +4,14 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
+const P = require('./helpers/platform');
 const { spawnSync, spawn } = require('child_process');
 const cli = require('../bin/vsc-task');
 const { loadClaudeTasks, markFromClaude, splitFromClaude, trailingId } = require('../src/data/claudeTasks');
 
 const BIN = path.join(__dirname, '..', 'bin', 'vsc-task.js');
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'vsct-'));
+const tmp = () => T.tmp('vsct-');
 const NOW = new Date(2026, 11, 4, 14, 10);
 const claudeMd = v => path.join(v, 'VS claude', 'Claude.md');
 const ownerMd = v => path.join(v, 'VS claude', 'Tasks.md');
@@ -51,7 +53,7 @@ test('--for-owner goes to Tasks.md, marked from Claude, and the board helper see
 	assert.strictEqual(cli.setDone(v, id, true).file, 'Tasks.md');
 });
 
-test('a tick outside the two files is refused', () => {
+test('a tick outside the two files is refused', { skip: P.posix('symlinks need admin rights on Windows') }, () => {
 	const v = tmp();
 	cli.add(v, 'x', { now: NOW });
 	const other = path.join(v, 'Other.md');

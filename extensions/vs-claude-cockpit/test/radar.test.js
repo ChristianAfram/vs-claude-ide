@@ -1,15 +1,17 @@
 'use strict';
+if (require('./helpers/platform').skipFileUnlessLinux('the Radar screen reads /proc and cgroups (Linux only) and the fake process tree uses symlinks')) { return; }
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const vm = require('vm');
 const radar = require('../src/data/radar');
 const { createHandler } = require('../src/radar/handler');
 const { renderRadarHtml, JS, POLL_JS } = require('../src/radar/radarHtml');
 
-const tmp = p => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), p));
+const tmp = p => T.tmp(p);
 const write = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 const NOW = Date.parse('2026-12-04T18:00:00Z');
 

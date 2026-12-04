@@ -1,27 +1,29 @@
 'use strict';
+if (require('./helpers/platform').skipFileUnlessLinux('Away runs jobs in a bubblewrap sandbox, git worktrees and POSIX file modes; the runner exists only on Linux')) { return; }
 // Real bubblewrap, real git, fake claude. Temp repos under the temp folder, never the owner's projects.
 const test = (...a) => { const nt = require('node:test'); if (typeof a[1] === 'function') { a.splice(1, 0, { timeout: 120000 }); } else if (a[1] && a[1].timeout === undefined) { a[1] = Object.assign({ timeout: 120000 }, a[1]); } return nt(...a); }; test.after = require('node:test').after;   // no Away test may hang the run: every test has a time limit
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const { spawnSync, spawn } = require('child_process');
 const A = require('../src/data/away');
 const R = require('../src/data/awayRun');
 const { createHandler } = require('../src/away/handler');
 
 const HAVE_BWRAP = spawnSync('bwrap', ['--version']).status === 0;
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'awayrun-'));
+const tmp = () => T.tmp('awayrun-');
 const { syncEnabled } = require('../src/data/awayEnable');
 const tmpHome = () => { const h = tmp(); syncEnabled(h, true); return h; };   // a throwaway home with the runner enabled record
 const sh = (cwd, ...args) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' }); if (r.status !== 0) { throw new Error(args.join(' ') + ': ' + r.stderr); } return r.stdout.trim(); };
 const NOW = () => Date.now();
-const SOCKROOT = fs.mkdtempSync('/tmp/vsca-test-');
+const SOCKROOT = T.short('vsca-test-');
 let FAKE_UP;
 const UPSTREAM = () => (FAKE_UP ? `http://127.0.0.1:${FAKE_UP.address().port}` : 'http://127.0.0.1:9');
 const http = require('http');
 const net = require('net');
-const IDDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'awayid-')); process.on('exit', () => { try { fs.rmSync(IDDIR, { recursive: true, force: true }); } catch { /* gone */ } });   // runner-only folder for the sandbox identity files; removed by the test run that made it
+const IDDIR = T.tmp('awayid-'); process.on('exit', () => { try { fs.rmSync(IDDIR, { recursive: true, force: true }); } catch { /* gone */ } });   // runner-only folder for the sandbox identity files; removed by the test run that made it
 
 function makeProject(home, name = 'proj') {
 	const p = path.join(home, 'work', name); fs.mkdirSync(p, { recursive: true });
@@ -35,7 +37,7 @@ const goodCreds = () => JSON.stringify({ claudeAiOauth: { accessToken: 'tok-test
 const GOOD_MEM = 'MemTotal: 16000000 kB\nMemAvailable: 12000000 kB\n';
 
 /** A fake claude that behaves like a hostile job: tries everything it must not do, then does honest work and reports. */
-const FAKEDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'awayfake-'));   // outside the test home, so the home path does not exist inside the sandbox
+const FAKEDIR = T.tmp('awayfake-');   // outside the test home, so the home path does not exist inside the sandbox
 function writeFake(dir, name, body) {
 	const f = path.join(FAKEDIR, `${path.basename(dir)}-${name}`);
 	fs.writeFileSync(f, `#!/usr/bin/env node\nconst fs=require('fs'),cp=require('child_process'),path=require('path');\nconst input=fs.readFileSync(0,'utf8');\nconst cfg=(()=>{try{return JSON.parse(input)}catch{return {}}})();\n${body}\n`, { mode: 0o755 });

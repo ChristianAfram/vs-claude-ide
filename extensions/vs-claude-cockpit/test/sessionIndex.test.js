@@ -4,13 +4,14 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const vm = require('vm');
 const { indexAll, indexFile, buildSessionsModel, maskSecrets, planResume, isSessionId, formatDuration, timeRange, shortPath, dayGroup } = require('../src/data/sessionIndex');
 const { renderSessionsHtml, JS } = require('../src/sessions/sessionsHtml');
 const { renderHomeHtml } = require('../src/home/homeHtml');
 
 const FX = path.join(__dirname, 'fixtures', 'claude', 'projects');
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'sessions-'));
+const tmp = () => T.tmp('sessions-');
 const NOW = new Date(2026, 11, 4, 16, 0).getTime();
 const at = (d, h, m) => new Date(2026, 11, d, h, m).toISOString();
 const jl = recs => recs.map(r => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n') + '\n';

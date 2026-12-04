@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const vm = require('vm');
 const { listSkillFiles, splitDescription, shortPurpose, scanUsage, createUsageCache, buildSkillsModel, resolveSkill } = require('../src/data/skills');
 const { TOPICS, topicFor } = require('../src/data/skillTopics');
@@ -11,7 +12,7 @@ const { renderSkillsHtml, JS } = require('../src/skills/skillsHtml');
 const { stripMarkdown } = require('../src/data/util');
 const { parseTask } = require('../src/data/home');
 
-const tmp = p => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), p));
+const tmp = p => T.tmp(p);
 const write = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 
 function makeClaude() {

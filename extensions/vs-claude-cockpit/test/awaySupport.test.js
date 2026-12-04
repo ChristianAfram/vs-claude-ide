@@ -6,13 +6,14 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const { awaySupport, NEEDS } = require('../src/data/awaySupport');
 const { syncEnabled, isEnabled } = require('../src/data/awayEnable');
 const { createHandler } = require('../src/away/handler');
 const { buildHome } = require('../src/data/home');
 const { renderLockedHtml } = require('../src/ui/lockedScreen');
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'away-gate-'));
+const tmp = () => T.tmp('away-gate-');
 const ok = () => ({ status: 0 }), missing = () => ({ status: null, error: new Error('ENOENT') }), noRun = () => ({ status: 1 });
 
 test('awaySupport: Linux with a working bwrap only', () => {

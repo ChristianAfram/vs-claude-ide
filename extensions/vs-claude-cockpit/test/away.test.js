@@ -1,13 +1,15 @@
 'use strict';
+if (require('./helpers/platform').skipFileUnlessLinux('Away runs jobs in a bubblewrap sandbox, git worktrees and POSIX file modes; the runner exists only on Linux')) { return; }
 const test = (...a) => { const nt = require('node:test'); if (typeof a[1] === 'function') { a.splice(1, 0, { timeout: 120000 }); } else if (a[1] && a[1].timeout === undefined) { a[1] = Object.assign({ timeout: 120000 }, a[1]); } return nt(...a); }; test.after = require('node:test').after;   // no Away test may hang the run: every test has a time limit
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const A = require('../src/data/away');
 const G = require('../src/away/framerGuard');
 
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'away-'));
+const tmp = () => T.tmp('away-');
 const NOW = Date.UTC(2026, 11, 4, 12, 0, 0);
 const usage = (five, ageSec = 30, extra = {}) => JSON.stringify(Object.assign({ at: String(Math.floor(NOW / 1000) - ageSec), five_hour_pct: five, five_hour_resets_at: '1', seven_day_pct: '11.0' }, extra));
 const mem = gb => `MemTotal: 15000000 kB\nMemAvailable: ${Math.round(gb * 1024 * 1024)} kB\n`;

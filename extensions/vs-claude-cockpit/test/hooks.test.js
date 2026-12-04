@@ -5,12 +5,13 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const { spawnSync } = require('child_process');
 const { parseUsage } = require('../src/data/usage');
 const { parseEventLine } = require('../src/live/events');
 
 const BIN = path.join(__dirname, '..', 'bin');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'vsc-hook-'));
+const tmp = () => T.tmp('vsc-hook-');
 const run = (script, input, dir, env = {}) => spawnSync(process.execPath, [path.join(BIN, script)], { input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...process.env, VSC_CLAUDE_DIR: dir, ...env } });
 
 test('statusline: prints a line, writes latest.json the Usage screen can read, logs at most once a minute', () => {

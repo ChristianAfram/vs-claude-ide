@@ -9,7 +9,7 @@ const { buildHome } = require('../src/data/home');
 const args = process.argv.slice(2);
 if (args.includes('--black') && !args.some(a => a.startsWith('--theme='))) { args.push('--theme=dark'); }
 const T = require('./previewTheme')(args);
-const SCRATCH = '/tmp/claude-1000/s/222911214877/scratchpad';
+const SCRATCH = process.env.VSC_PREVIEW_DIR || require('os').tmpdir();
 const out = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--now') || path.join(SCRATCH, 'home-preview.html');
 const stale = args.includes('--stale');
 const nowArg = args.indexOf('--now');

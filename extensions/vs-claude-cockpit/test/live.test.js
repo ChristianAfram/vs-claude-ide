@@ -4,6 +4,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
+const P = require('./helpers/platform');
 const { spawnSync } = require('child_process');
 const { parseEventLine, Tailer } = require('../src/live/events');
 const { locateEdits, matchEol } = require('../src/live/locate');
@@ -11,7 +13,7 @@ const { resolveSpeed, DEFAULT_CPS } = require('../src/live/speed');
 const { buildPlan, frameAt } = require('../src/live/reveal');
 
 const HOOK = path.join(os.homedir(), '.claude', 'hooks', 'live-write.sh');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'live-test-'));
+const tmp = () => T.tmp('live-test-');
 
 // ---- parser
 test('parser: Edit, MultiEdit, Write, junk', () => {
@@ -134,7 +136,7 @@ function runHook(input, env) {
 }
 const lines = f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
 
-test('hook: Edit, MultiEdit, Write, NotebookEdit; silent, exit 0, fast, 0700 dir and 0600 file', { skip: !fs.existsSync(HOOK) }, () => {
+test('hook: Edit, MultiEdit, Write, NotebookEdit; silent, exit 0, fast, 0700 dir and 0600 file', { skip: P.posix('the hook is a bash script and the checks read POSIX file modes') || !fs.existsSync(HOOK) }, () => {
 	const d = path.join(tmp(), 'live'); const f = path.join(d, 'events.jsonl'); const env = { CLAUDE_LIVE_DIR: d };
 	const base = { session_id: 's1', cwd: '/proj', transcript_path: '/nonexistent' };
 	const times = [];
@@ -167,7 +169,7 @@ test('hook: Edit, MultiEdit, Write, NotebookEdit; silent, exit 0, fast, 0700 dir
 	assert.strictEqual(runHook('', env).r.stdout, '');
 });
 
-test('hook: rotates past the limit, only overwriting the one rotation file', { skip: !fs.existsSync(HOOK) }, () => {
+test('hook: rotates past the limit, only overwriting the one rotation file', { skip: P.posix('the hook is a bash script and the checks read POSIX file modes') || !fs.existsSync(HOOK) }, () => {
 	const d = path.join(tmp(), 'live'); const env = { CLAUDE_LIVE_DIR: d, CLAUDE_LIVE_MAX: '3000' };
 	const input = { session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/p/a.js', old_string: 'o', new_string: 'n'.repeat(500) } };
 	for (let i = 0; i < 12; i++) { assert.strictEqual(runHook(input, env).r.status, 0); }
@@ -177,7 +179,7 @@ test('hook: rotates past the limit, only overwriting the one rotation file', { s
 	assert.deepStrictEqual(fs.readdirSync(d).sort(), ['.lock', 'events.1.jsonl', 'events.jsonl']);
 });
 
-test('hook: several sessions at once never tear a line', { skip: !fs.existsSync(HOOK) }, async () => {
+test('hook: several sessions at once never tear a line', { skip: P.posix('the hook is a bash script and the checks read POSIX file modes') || !fs.existsSync(HOOK) }, async () => {
 	const d = path.join(tmp(), 'live'); const env = { ...process.env, CLAUDE_LIVE_DIR: d };
 	const { spawn } = require('child_process');
 	await Promise.all(Array.from({ length: 30 }, (_, i) => new Promise(res => {
@@ -190,7 +192,7 @@ test('hook: several sessions at once never tear a line', { skip: !fs.existsSync(
 	assert.strictEqual(new Set(ev.map(e => e.session_id)).size, 30);
 });
 
-test('hook: speed estimate from the transcript (and omitted when unreliable)', { skip: !fs.existsSync(HOOK) }, () => {
+test('hook: speed estimate from the transcript (and omitted when unreliable)', { skip: P.posix('the hook is a bash script and the checks read POSIX file modes') || !fs.existsSync(HOOK) }, () => {
 	const d = tmp(); const tr = path.join(d, 't.jsonl'); const env = { CLAUDE_LIVE_DIR: path.join(d, 'live') };
 	const ent = (uuid, parent, type, ts, content) => JSON.stringify({ type, uuid, parentUuid: parent, timestamp: ts, message: { content } });
 	fs.writeFileSync(tr, [

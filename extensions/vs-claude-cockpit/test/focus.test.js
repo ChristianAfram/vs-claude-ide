@@ -4,13 +4,14 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const vm = require('vm');
 const { buildFocus, skipKey } = require('../src/data/focus');
 const { createHandler, buildStepArgs, cleanStep, parseStepOutput } = require('../src/focus/handler');
 const { renderFocusHtml, JS } = require('../src/focus/focusHtml');
 
 const NOW = new Date(2026, 11, 4, 14, 10).getTime();
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'focus-'));
+const tmp = () => T.tmp('focus-');
 const PLAN = ['# Friday', '- [x] **14:00 · 20 min** · Already done', '- [ ] **14:30 · 15 min** · First open one', '- [ ] Second open one', '- [ ] Third open one', ''].join('\n');
 
 function vaultWith(files) {

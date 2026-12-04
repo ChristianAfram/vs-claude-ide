@@ -4,13 +4,14 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const vm = require('vm');
 const { buildMemory, inlineParts, splitTag, classifyTag, parseOutline, parseFrontmatter, decodeProjectDir, toBlocks } = require('../src/data/memory');
 const { renderMemoryHtml, JS } = require('../src/memory/memoryHtml');
 
 const FX = path.join(__dirname, 'fixtures', 'memory-claude');
 const NOW = new Date(2026, 11, 4, 15, 0).getTime();
-const tmp = p => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), p));
+const tmp = p => T.tmp(p);
 const write = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 
 test('splitTag and classifyTag: trailing tag, source kinds, dates', () => {

@@ -11,7 +11,7 @@ const { makeNonce } = require('../src/home/homeHtml');
 
 const args = process.argv.slice(2);
 const T = require('./previewTheme')(args);
-const SCRATCH = '/tmp/claude-1000/s/418228083451/scratchpad';
+const SCRATCH = process.env.VSC_PREVIEW_DIR || require('os').tmpdir();
 const out = args.find(a => !a.startsWith('--')) || path.join(SCRATCH, 'radar-preview.html');
 const GB = 1024 ** 3, MB = 1024 ** 2;
 

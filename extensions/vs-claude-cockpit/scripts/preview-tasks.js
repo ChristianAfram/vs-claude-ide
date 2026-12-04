@@ -10,7 +10,7 @@ const { buildBoard } = require('../src/data/tasks');
 
 const args = process.argv.slice(2);
 const T = require('./previewTheme')(args);
-const SCRATCH = '/tmp/claude-1000/s/418228083451/scratchpad';
+const SCRATCH = process.env.VSC_PREVIEW_DIR || require('os').tmpdir();
 const val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : ''; };
 const out = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--now') || path.join(SCRATCH, 'tasks-preview.html');
 const [hh, mm] = (val('--now') || '14:50').split(':').map(Number);

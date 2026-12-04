@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const { searchBrain, createIndex, parseQuery, makeSnippet, scanTranscript, overview } = require('../src/data/brainSearch');
 const { createHandler } = require('../src/brain/handler');
 const { renderBrainHtml, JS } = require('../src/brain/brainHtml');
@@ -92,7 +93,7 @@ test('transcripts: user and assistant text only; no tool results, no sidechain, 
 });
 
 test('hit caps: 3 per file, 30 per group, "more" counted', async () => {
-	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-cap-'));
+	const home = T.tmp('brain-cap-');
 	const c = path.join(home, '.claude');
 	fs.mkdirSync(path.join(c, 'knowledge'), { recursive: true });
 	for (let f = 0; f < 20; f++) { fs.writeFileSync(path.join(c, 'knowledge', `f${f}.md`), Array.from({ length: 6 }, (_, i) => `line ${i} cap word`).join('\n')); }
@@ -125,7 +126,7 @@ test('missing folders and empty query do not crash', async () => {
 });
 
 test('streaming: a 40 MB transcript with a 5 MB line and a hit at the very end, memory stays small', async () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-big-'));     // its own folder, removed in the finally below (it held 42 MB and used to be left behind)
+	const dir = T.tmp('brain-big-');     // its own folder, removed in the finally below (it held 42 MB and used to be left behind)
 	try {
 		const file = path.join(dir, 'big.jsonl');
 		const filler = JSON.stringify({ type: 'user', message: { role: 'user', content: [{ tool_use_id: 'x', type: 'tool_result', content: 'q'.repeat(1000) }] } }) + '\n';
@@ -172,7 +173,7 @@ test('handler: ids only, ids belong to the last results, files are re-checked', 
 });
 
 test('handler: a file that turned into a secret or vanished is refused with a notice', async () => {
-	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-gone-'));
+	const home = T.tmp('brain-gone-');
 	const k = path.join(home, '.claude', 'knowledge');
 	fs.mkdirSync(k, { recursive: true });
 	const f = path.join(k, 'a.md');

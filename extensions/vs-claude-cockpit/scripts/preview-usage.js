@@ -11,7 +11,7 @@ const { parseUsageLog, buildUsageModel } = require('../src/data/usageHistory');
 const args = process.argv.slice(2);
 if (args.includes('--black') && !args.some(a => a.startsWith('--theme='))) { args.push('--theme=dark'); }
 const T = require('./previewTheme')(args);
-const SCRATCH = '/tmp/claude-1000/s/418228083451/scratchpad';
+const SCRATCH = process.env.VSC_PREVIEW_DIR || require('os').tmpdir();
 const val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : ''; };
 const out = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--now' && args[i - 1] !== '--log') || path.join(SCRATCH, 'usage-preview.html');
 const [hh, mm] = (val('--now') || '18:20').split(':').map(Number);

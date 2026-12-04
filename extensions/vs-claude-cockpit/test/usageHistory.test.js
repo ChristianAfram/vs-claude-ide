@@ -4,11 +4,13 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
+const P = require('./helpers/platform');
 const vm = require('vm');
 const { parseUsageLog, buildSeries, findResets, scanActivity, buildActivity, buildUsageModel } = require('../src/data/usageHistory');
 const { renderUsageHtml, JS } = require('../src/usage/usageHtml');
 
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'usage-'));
+const tmp = () => T.tmp('usage-');
 const NOW = new Date(2026, 11, 4, 18, 0).getTime();           // Fri 4 Dec 2026, 18:00 local
 const L = (d, h, m) => new Date(2026, 11, d, h, m).getTime();
 const iso = (d, h, m) => `2026-12-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -214,7 +216,7 @@ test('the module writes nothing and reads only the allowed places', () => {
 	}
 });
 
-test('top projects show the home folder as ~ (never the raw home path)', () => {
+test('top projects show the home folder as ~ (never the raw home path)', { skip: P.posix('os.homedir() on Windows reads USERPROFILE, not HOME') }, () => {
 	const prev = process.env.HOME;
 	process.env.HOME = '/home/u';
 	try {

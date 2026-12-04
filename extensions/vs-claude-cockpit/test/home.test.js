@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const TMPH = require('./helpers/tmp');
 const vm = require('vm');
 const { buildHome, parseTask, pickPlan, annotateTasks, durationMinutes, humanMinutes, projectName, usageLevel } = require('../src/data/home');
 const { renderHomeHtml, JS } = require('../src/home/homeHtml');
@@ -60,7 +61,7 @@ test('buildHome: falls back to the newest plan and survives missing folders', ()
 });
 
 test('buildHome: caps the task list and reports the rest', () => {
-	const v = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'home-'));
+	const v = TMPH.tmp('home-');
 	fs.writeFileSync(path.join(v, 'Plan 2026-12-04.md'), Array.from({ length: 15 }, (_, i) => `- [ ] task ${i}`).join('\n'));
 	const m = buildHome({ claudeDir: path.join(FX, 'nope'), vaultDir: v, now: NOW });
 	assert.strictEqual(m.tasks.length, 12);
@@ -121,7 +122,7 @@ test('annotateTasks: untimed first, all missed, empty', () => {
 
 test('buildHome: clock states, hero, usage levels and relative reset, project names, tile info', () => {
 	const now = new Date(2026, 11, 4, 14, 50).getTime();
-	const v = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'home2-'));
+	const v = TMPH.tmp('home2-');
 	const usage = path.join(v, 'u.json');
 	fs.writeFileSync(usage, JSON.stringify({ at: Math.floor(now / 1000) - 60, five_hour_pct: 95, five_hour_resets_at: String(Math.floor(now / 1000) + 130 * 60), seven_day_pct: 75, seven_day_resets_at: String(Math.floor(now / 1000) + 86400) }));
 	const m = buildHome({ claudeDir: path.join(FX, 'claude'), vaultDir: path.join(FX, 'vault-home'), usagePath: usage, now });
@@ -192,7 +193,7 @@ test('hero ring: minutes left while now, muted countdown before start', () => {
 
 test('home: claudeRunning counts the open tasks in VS claude/Claude.md (0 without the file)', () => {
 	const fs = require('fs'), os = require('os'), path = require('path');
-	const v = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'homec-'));
+	const v = TMPH.tmp('homec-');
 	fs.mkdirSync(path.join(v, 'VS claude'));
 	fs.writeFileSync(path.join(v, 'VS claude', 'Claude.md'), '- [ ] a (claude · s · added 2026-12-04 10:00) ^c-aaaaaa\n- [x] b (claude · s · added 2026-12-04 10:01) ^c-bbbbbb\n- [ ] c (claude · s · added 2026-12-04 10:02) ^c-cccccc\n');
 	const claudeDir = path.join(__dirname, 'fixtures', 'claude');

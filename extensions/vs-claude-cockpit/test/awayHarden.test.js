@@ -1,10 +1,12 @@
 'use strict';
+if (require('./helpers/platform').skipFileUnlessLinux('Away runs jobs in a bubblewrap sandbox, git worktrees and POSIX file modes; the runner exists only on Linux')) { return; }
 // Hostile tests for the independent review of the Away inbox (2026-12-04). One section per finding. Real bwrap, real git, fake claude, temp folders only.
 const test = (...a) => { const nt = require('node:test'); if (typeof a[1] === 'function') { a.splice(1, 0, { timeout: 120000 }); } else if (a[1] && a[1].timeout === undefined) { a[1] = Object.assign({ timeout: 120000 }, a[1]); } return nt(...a); }; test.after = require('node:test').after;   // no Away test may hang the run: every test has a time limit
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const http = require('http');
 const net = require('net');
 const { spawnSync, spawn } = require('child_process');
@@ -14,9 +16,9 @@ const P = require('../src/data/awayProxy');
 const { createHandler } = require('../src/away/handler');
 
 const HAVE_BWRAP = spawnSync('bwrap', ['--version']).status === 0;
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'awayhard-'));
+const tmp = () => T.tmp('awayhard-');
 const { syncEnabled } = require('../src/data/awayEnable');
-const IDDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'awayid-')); process.on('exit', () => { try { fs.rmSync(IDDIR, { recursive: true, force: true }); } catch { /* gone */ } });   // runner-only folder for the sandbox identity files; removed by the test run that made it
+const IDDIR = T.tmp('awayid-'); process.on('exit', () => { try { fs.rmSync(IDDIR, { recursive: true, force: true }); } catch { /* gone */ } });   // runner-only folder for the sandbox identity files; removed by the test run that made it
 const tmpHome = () => { const h = tmp(); syncEnabled(h, true); return h; };   // a throwaway home with the runner enabled record
 const sh = (cwd, ...args) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' }); if (r.status !== 0) { throw new Error(args.join(' ') + ': ' + r.stderr); } return r.stdout.trim(); };
 const NOW = () => Date.now();
@@ -24,8 +26,8 @@ const goodUsage = () => JSON.stringify({ at: String(Math.floor(Date.now() / 1000
 const TOKEN = 'sk-ant-oat01-REALTOKEN-abcdef0123456789';
 const goodCreds = () => JSON.stringify({ claudeAiOauth: { accessToken: TOKEN, refreshToken: 'REFRESH', expiresAt: Date.now() + 5 * 3600000 } });
 const GOOD_MEM = 'MemTotal: 16000000 kB\nMemAvailable: 12000000 kB\n';
-const SOCKROOT = fs.mkdtempSync('/tmp/vsca-hard-');
-const FAKEDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'awayfakeh-'));
+const SOCKROOT = T.short('vsca-hard-');
+const FAKEDIR = T.tmp('awayfakeh-');
 const sockPath = n => path.join(SOCKROOT, `${n}-${process.pid}-${Math.random().toString(16).slice(2, 8)}.sock`);
 
 function makeProject(home, name = 'proj') {

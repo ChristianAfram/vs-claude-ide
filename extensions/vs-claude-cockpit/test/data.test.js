@@ -4,6 +4,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
+const P = require('./helpers/platform');
 const { loadBrain, parseFrontmatterDescription } = require('../src/data/brain');
 const { parseUsage, loadUsage } = require('../src/data/usage');
 const { loadPlans, loadTasks, appendTask } = require('../src/data/vault');
@@ -14,7 +16,7 @@ const { firstSentence, formatWhen, truncate } = require('../src/data/util');
 const FX = path.join(__dirname, 'fixtures');
 const CLAUDE = path.join(FX, 'claude');
 const VAULT = path.join(FX, 'vault');
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'cockpit-'));
+const tmp = () => T.tmp('cockpit-');
 
 test('brain: groups, skills, synced skipped, secrets skipped', () => {
 	const g = Object.fromEntries(loadBrain(CLAUDE).map(x => [x.id, x]));
@@ -167,7 +169,7 @@ test('sessions: summary of a file without ai-title falls back to first message',
 	assert.match(renderSummary(sum), /^# No title here/);
 });
 
-test('resume command quotes paths with spaces', () => {
+test('resume command quotes paths with spaces', { skip: P.posix('the resume command is a POSIX shell line') }, () => {
 	assert.strictEqual(resumeCommand('/home/u/two', 'abc'), 'cd /home/u/two && claude --resume abc');
 	assert.strictEqual(resumeCommand('/home/u/proj one', 'abc'), "cd '/home/u/proj one' && claude --resume abc");
 });

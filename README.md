@@ -74,7 +74,7 @@ Upstream base: Code - OSS 1.149.0, upstream commit `fd90a6deb021003d28f232fd2199
 
 This tree is a snapshot of a private working repository (last commit `ebf9b744`). What has been run **here, in this tree**: the cockpit tests and syntax checks on Linux. What has **not** been run here: a typecheck or the core TypeScript tests, a build of any platform, the welcome screen inside the app, the release workflow, anything on Windows or macOS. The author built and ran the earlier fork on Linux (Fedora), but the changes since then (welcome, Node hooks, platform gate, workflows) are untested in a running app.
 
-- The CI test matrix runs on Windows and macOS too; expect red there until the POSIX-shaped test suites are ported. Only Away's sandbox suites are skipped off Linux.
+- The CI test matrix runs on Windows and macOS too. Linux-only tests (Away sandbox, Radar) and POSIX-only tests (file modes, symlinks, the bash hook) skip themselves there with a stated reason; the Windows and macOS runs themselves have not been seen yet.
 - How the welcome puts text into the Claude Code chat depends on Claude Code's own command (`claude-vscode.editor.open` with a prompt, read from its minified code, not run); if the chat does not take it, the prompt is on your clipboard and the welcome says "press Ctrl+V".
 
 ## License

@@ -4,11 +4,12 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const vm = require('vm');
 const { parseMarkdown, buildKnowledgeModel, resolveKnowledge, listKnowledgeFiles, dateText } = require('../src/data/knowledge');
 const { renderKnowledgeHtml, JS } = require('../src/knowledge/knowledgeHtml');
 
-const tmp = p => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), p));
+const tmp = p => T.tmp(p);
 const write = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 
 function makeClaude() {

@@ -4,12 +4,13 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
 const { buildBoard } = require('../src/data/tasks');
 const { buildHome } = require('../src/data/home');
 const { renderShell } = require('../src/ui/glassStyles');
 const { createHandler } = require('../src/focus/handler');
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'vsc-integ-'));
+const tmp = () => T.tmp('vsc-integ-');
 const vaultWith = body => { const v = tmp(); fs.mkdirSync(path.join(v, 'Today'), { recursive: true }); fs.writeFileSync(path.join(v, 'Today', 'Mon.md'), body); return v; };
 
 test('claimed tasks get the chip flag, only while open and only for the same file and text', () => {

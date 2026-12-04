@@ -4,13 +4,15 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const T = require('./helpers/tmp');
+const P = require('./helpers/platform');
 const vm = require('vm');
 const { toggleTask, parseTaskLine, scanTaskLines } = require('../src/data/taskWrite');
 const { buildBoard, cleanText, knownNotePaths, isKnownNote } = require('../src/data/tasks');
 const { appendTask, loadTasks } = require('../src/data/vault');
 const { renderTasksHtml, JS } = require('../src/tasks/tasksHtml');
 
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'tasks-'));
+const tmp = () => T.tmp('tasks-');
 const NOW = new Date(2026, 11, 4, 14, 10).getTime();
 
 function vaultWith(files) {
@@ -126,7 +128,7 @@ test('toggle: bad input is refused', () => {
 	}
 });
 
-test('toggle: in place - same inode, mode 0666 kept, exactly one byte differs, no other file appears, symlink followed', () => {
+test('toggle: in place - same inode, mode 0666 kept, exactly one byte differs, no other file appears, symlink followed', { skip: P.posix('symlinks and file modes') }, () => {
 	const v = vaultWith({ 'N.md': '- [ ] a\n- [ ] b\n' });
 	const f = path.join(v, 'N.md');
 	fs.chmodSync(f, 0o666);
@@ -146,7 +148,7 @@ test('toggle: in place - same inode, mode 0666 kept, exactly one byte differs, n
 	assert.strictEqual(read(f), '- [ ] a\n- [ ] b\n');
 });
 
-test('toggle: a read-only note is refused and untouched', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, () => {
+test('toggle: a read-only note is refused and untouched', { skip: P.posix('file modes') || (typeof process.getuid === 'function' && process.getuid() === 0) }, () => {
 	const v = vaultWith({ 'N.md': '- [ ] a\n' });
 	const f = path.join(v, 'N.md');
 	fs.chmodSync(f, 0o444);
@@ -181,7 +183,7 @@ test('matcher: fenced code blocks are skipped everywhere; non-breaking space lin
 });
 const toBytes0 = s => Buffer.from(s, 'utf8').toString('latin1');
 
-test('append: refuses a missing vault, a symlinked escape; keeps CRLF; never creates the vault', () => {
+test('append: refuses a missing vault, a symlinked escape; keeps CRLF; never creates the vault', { skip: P.posix('symlinks need admin rights on Windows') }, () => {
 	const gone = path.join(tmp(), 'nope');
 	assert.throws(() => appendTask(gone, 'x'), /vault folder was not found/);
 	assert.ok(!fs.existsSync(gone));

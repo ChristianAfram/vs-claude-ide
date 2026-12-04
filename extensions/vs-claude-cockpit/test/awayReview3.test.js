@@ -1,4 +1,5 @@
 'use strict';
+if (require('./helpers/platform').skipFileUnlessLinux('Away runs jobs in a bubblewrap sandbox, git worktrees and POSIX file modes; the runner exists only on Linux')) { return; }
 // Third independent review of the Away runner (2026-12-04): one test per finding, named #<finding>. Real git, real bubblewrap where it matters, the real claude CLI against a fake
 // upstream where the request filter is concerned, fake claude otherwise. Temp folders and a throwaway home only: VSC_AWAY_HOME is never the real home, the enabled record is never
 // written to the real ~/.claude/away.
@@ -8,6 +9,7 @@ const fs = require('fs');
 const os = require('os');
 const net = require('net');
 const path = require('path');
+const T = require('./helpers/tmp');
 const http = require('http');
 const zlib = require('zlib');
 const { spawn, spawnSync } = require('child_process');
@@ -15,20 +17,20 @@ const A = require('../src/data/away');
 const R = require('../src/data/awayRun');
 const P = require('../src/data/awayProxy');
 const E = require('../src/data/awayEnable');
-const IDDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'awayid-')); process.on('exit', () => { try { fs.rmSync(IDDIR, { recursive: true, force: true }); } catch { /* gone */ } });   // runner-only folder for the sandbox identity files; removed by the test run that made it
+const IDDIR = T.tmp('awayid-'); process.on('exit', () => { try { fs.rmSync(IDDIR, { recursive: true, force: true }); } catch { /* gone */ } });   // runner-only folder for the sandbox identity files; removed by the test run that made it
 
 const HAVE_BWRAP = spawnSync('bwrap', ['--version']).status === 0;
 const REAL_CLAUDE = process.env.VSC_AWAY_CLAUDE || path.join(os.homedir(), '.local', 'bin', 'claude');
 const HAVE_CLI = fs.existsSync(REAL_CLAUDE) && spawnSync(REAL_CLAUDE, ['--version'], { encoding: 'utf8' }).status === 0;
-const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'awayr3-'));
+const tmp = () => T.tmp('awayr3-');
 const tmpHome = (on = true) => { const h = tmp(); if (on) { E.syncEnabled(h, true); } return h; };
 const git = (cwd, ...args) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8' }); if (r.status !== 0) { throw new Error(args.join(' ') + ': ' + r.stderr); } return r.stdout.trim(); };
 const NOW = () => Date.now();
 const goodUsage = () => JSON.stringify({ at: String(Math.floor(Date.now() / 1000)), five_hour_pct: 20, five_hour_resets_at: '1', seven_day_pct: '5' });
 const goodCreds = () => JSON.stringify({ claudeAiOauth: { accessToken: 'tok-test-1234567890', refreshToken: 'REFRESH', expiresAt: Date.now() + 5 * 3600000 } });
 const GOOD_MEM = 'MemTotal: 16000000 kB\nMemAvailable: 12000000 kB\n';
-const SOCKROOT = fs.mkdtempSync('/tmp/vsca-r3-');
-const FAKEDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'awayfaker3-'));
+const SOCKROOT = T.short('vsca-r3-');
+const FAKEDIR = T.tmp('awayfaker3-');
 const tickEnv = (extra = {}) => Object.assign({ now: NOW, locked: true, usageText: goodUsage(), meminfoText: GOOD_MEM, credsText: goodCreds(), spawnJob: () => undefined, notify: () => { } }, extra);
 const mkenv = (fake, extra = {}) => Object.assign({ now: NOW, claudeBin: fake, notify: () => { }, usageText: goodUsage, credsText: goodCreds, pollMs: 100000, diskPollMs: 100000, timeoutMs: 60000, sockRoot: SOCKROOT, upstream: 'http://127.0.0.1:9' }, extra);
 function writeFake(name, body) {
