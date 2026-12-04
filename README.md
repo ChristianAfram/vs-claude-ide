@@ -2,14 +2,14 @@
 
 # VS Claude
 
-VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source build of VS Code) with **Claude Code built in** and a set of **cockpit screens** that show what Claude knows and does, in one window.
+VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source build of VS Code) with **Claude Code installed for you on first run** and a set of **cockpit screens** that show what Claude knows and does, in one window.
 
-> VS Claude is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic or Microsoft. "Claude" and "Claude Code" are trademarks of Anthropic; "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Claude Code is Anthropic's proprietary extension: it is **not** part of this repository. The build downloads it from Open VSX, and you need your own Claude account to use it.
+> VS Claude is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic or Microsoft. "Claude" and "Claude Code" are trademarks of Anthropic; "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Claude Code is Anthropic's proprietary extension: it is **not** part of this repository and **not** bundled in any VS Claude package. The welcome screen installs it from Open VSX on the first run, and you need your own Claude account to use it.
 
 ## What is in it
 
 - Claude Code in the right-hand side bar, the built-in Copilot chat switched off, extensions from Open VSX.
-- A **welcome** on the first launch (and under **Set up VS Claude** any time): Clawd the crab checks that Claude Code is installed, helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat. Claude then interviews you briefly and builds your own `~/.claude` (CLAUDE.md, SOUL.md, MEMORY.md, knowledge, skills, agents) from the templates in `claude-setup/`, without overwriting anything, and keeps it in a local git history.
+- A **welcome** on the first launch (and under **Set up VS Claude** any time): Clawd the crab installs Claude Code from Open VSX for you (progress bar, with a Try again button and a link to the Extensions view if the download fails), helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat. Claude then interviews you briefly and builds your own `~/.claude` (CLAUDE.md, SOUL.md, MEMORY.md, knowledge, skills, agents) from the templates in `claude-setup/`, without overwriting anything, and keeps it in a local git history.
 - **Screens**
 
 | Screen | What it shows |
@@ -46,14 +46,13 @@ Details and package commands: [`docs/BUILDING.md`](docs/BUILDING.md). In short, 
 
 ```
 pnpm install --frozen-lockfile
-node scripts/vs-claude-fetch-claude-code.mjs            # downloads Claude Code (Anthropic) from Open VSX for this platform
 export VS_CLAUDE_SEQUENTIAL_BUNDLE=1                      # bundle one entry point at a time: the minified bundle runs out of memory otherwise
 pnpm run gulp vscode-linux-x64-min                        # vscode-win32-x64-min, vscode-darwin-arm64-min, ...
 ```
 
 Linux packages: `pnpm run gulp vscode-linux-x64-prepare-rpm vscode-linux-x64-build-rpm` (RPM, needs `rpm-build`; the spec template and the dependency check are already adjusted for rpm 6 and a newer glibc), and the `-deb` pair for a .deb. On a computer with 16 GB or less, run the build in a memory-capped scope and one heavy step at a time.
 
-The built-in Claude Code entry in `product.json` points to Open VSX (`https://open-vsx.org/extension/Anthropic/claude-code`). The `.vsix` itself is downloaded into `resources/vs-claude-defaults/vsix/` (git-ignored) and is never committed.
+Claude Code is not part of the build: nothing is downloaded at build time and no `.vsix` is bundled. The welcome screen runs the workbench command `workbench.extensions.installExtension` for `anthropic.claude-code` against the Open VSX gallery configured in `product.json` (`https://open-vsx.org/extension/Anthropic/claude-code`) the first time the app starts. Without an internet connection, install it later from the Extensions view or from the welcome screen's button.
 
 Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed; `.github/workflows/test.yml` runs the cockpit tests on Ubuntu, Windows and macOS.
 

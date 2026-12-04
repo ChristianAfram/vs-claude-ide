@@ -1,6 +1,6 @@
 # VS Claude: branding and build changes against Code - OSS 1.149.0
 
-The product name, data folders and icon are ours; the built-in Copilot chat is switched off; the extension gallery is Open VSX, never the Microsoft Marketplace. Claude Code (Anthropic's extension) is a built-in extension that the build downloads; it is not stored in this repository.
+The product name, data folders and icon are ours; the built-in Copilot chat is switched off; the extension gallery is Open VSX, never the Microsoft Marketplace. Claude Code (Anthropic's extension) is neither stored in this repository nor bundled in the packages: the welcome screen installs it from Open VSX on the first run.
 
 ## product.json
 
@@ -17,13 +17,13 @@ The product name, data folders and icon are ours; the built-in Copilot chat is s
 | `extensionsGallery` | absent | Open VSX (`https://open-vsx.org/vscode/gallery`) |
 | `defaultChatAgent` | Copilot ids and URLs | inert stub: extension ids kept (several core sites read them unguarded), every URL and command empty |
 | `builtInExtensionsEnabledWithAutoUpdates` | `["GitHub.copilot-chat"]` | `[]` |
-| `builtInExtensions` | upstream list | plus `Anthropic.claude-code` (see below) |
+| `builtInExtensions` | upstream list | unchanged (Claude Code is installed at first run, see below) |
 
 Still pointing upstream: `reportIssueUrl`, `licenseUrl`, `serverLicenseUrl`, `voiceWsUrl`, `webviewContentExternalBaseUrlTemplate`, `trustedExtensionAuthAccess`. Set them before publishing a product that offers those features.
 
 ## Claude Code
 
-`builtInExtensions` has an `Anthropic.claude-code` entry whose `repo` is its Open VSX page. The extension is platform specific, so the build reads it from `resources/vs-claude-defaults/vsix/claude-code.vsix` (the existing `vsix` option), which `node scripts/vs-claude-fetch-claude-code.mjs [target]` downloads from Open VSX for the platform being built (the version comes from `product.json`; the sha256 recorded there is the linux-x64 file and is checked for that target). The file is git-ignored and must never be committed or redistributed from this repository. Claude Code is proprietary software of Anthropic; you need your own Claude account to use it.
+Claude Code is Anthropic's proprietary software. It is not in `builtInExtensions`, not committed and not part of any release package. On the first run the welcome screen (`extensions/vs-claude-cockpit/src/onboarding/`) runs `workbench.extensions.installExtension` for `anthropic.claude-code`, which downloads the right platform build from the Open VSX gallery set in `product.json` (`extensionsGallery`). The page shows progress and, if the download fails, a Try again button, a button that opens the Extensions view on the extension, and a link to its Open VSX page. You need your own Claude account to use it.
 
 ## Build changes
 

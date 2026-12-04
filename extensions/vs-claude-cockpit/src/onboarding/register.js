@@ -3,15 +3,19 @@
 // until the owner finished or skipped it (flag in globalState, never in a file). Called as register(context, vscode, deps).
 //   deps = { tabIcon?, claudeDir: () => string, onSettings?: () => void }
 // How the setup prompt reaches the chat: the Claude Code command `claude-vscode.editor.open` takes (sessionId, initialPrompt) and
+// Claude Code is NOT bundled: on first run the welcome installs it from Open VSX (the gallery in product.json) with the workbench command
+// `workbench.extensions.installExtension`, once per window automatically, and again on the page's button.
 // pre-fills the input. The prompt is also copied to the clipboard every time, so when the chat does not take it the page says "Ctrl+V".
 const fs = require('fs');
 const path = require('path');
 const { makeNonce } = require('../home/homeHtml');
 const { renderWelcomeHtml } = require('./welcomeHtml');
 const W = require('./welcomeState');
+const { createInstaller } = require('./installClaudeCode');
 
 const CLAUDE_CODE_ID = 'anthropic.claude-code';
 const SHOW_DELAY_MS = 1500;
+const OPEN_VSX_PAGE = 'https://open-vsx.org/extension/Anthropic/claude-code';
 
 function register(context, vscode, deps = {}) {
 	let panel;
@@ -20,9 +24,18 @@ function register(context, vscode, deps = {}) {
 	const getState = () => W.normalizeState(context.globalState.get(W.STATE_KEY));
 	const setState = s => context.globalState.update(W.STATE_KEY, s);
 	const installed = () => !!vscode.extensions.getExtension(CLAUDE_CODE_ID);
+	let autoTried = false;
+	const installer = createInstaller({ id: CLAUDE_CODE_ID, execute: (cmd, id) => vscode.commands.executeCommand(cmd, id), isInstalled: installed, onChange: () => post() });
+	// Install now, with a progress notification as well as the page's own bar. `auto` runs at most once per window.
+	function installClaudeCode(auto) {
+		if (installed() || (auto && autoTried)) { return Promise.resolve(); }
+		if (auto) { autoTried = true; }
+		return Promise.resolve(vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Installing Claude Code from Open VSX' }, () => installer.start())).catch(() => { /* the page shows the failure */ });
+	}
+	if (vscode.extensions.onDidChange) { context.subscriptions.push(vscode.extensions.onDidChange(() => post())); }
 
 	function model() {
-		return W.buildModel({ state: getState(), claudeCodeInstalled: installed(), userName: cfg().get('userName', ''), notesDir: cfg().get('vaultPath', ''), templatesOk: fs.existsSync(path.join(templatesDir, 'CLAUDE.md')) });
+		return W.buildModel({ state: getState(), claudeCodeInstalled: installed(), userName: cfg().get('userName', ''), notesDir: cfg().get('vaultPath', ''), templatesOk: fs.existsSync(path.join(templatesDir, 'CLAUDE.md')), install: installer.state() });
 	}
 	const post = () => { if (panel) { panel.webview.postMessage({ type: 'model', model: model() }); } };
 	async function apply(action) { await setState(W.reduce(getState(), action)); post(); }
@@ -42,7 +55,11 @@ function register(context, vscode, deps = {}) {
 		if (!m || typeof m !== 'object') { return; }
 		try {
 			switch (m.type) {
-				case 'ready': case 'recheck': post(); break;
+				case 'ready': post(); installClaudeCode(true); break;
+				case 'recheck': post(); break;
+				case 'install': installClaudeCode(false); break;
+				case 'openExtensions': await vscode.commands.executeCommand('workbench.extensions.search', '@id:anthropic.claude-code'); break;
+				case 'openVsx': await vscode.env.openExternal(vscode.Uri.parse(OPEN_VSX_PAGE)); break;
 				case 'openClaude':
 					try { await vscode.commands.executeCommand('claude-vscode.sidebar.open'); } catch { vscode.window.showInformationMessage('Claude Code is not installed yet. See step 1.'); }
 					break;

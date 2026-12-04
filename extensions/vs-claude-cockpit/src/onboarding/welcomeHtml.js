@@ -1,6 +1,6 @@
 'use strict';
 // The welcome page: Clawd (the crab) walks the owner through four short steps. Pure markup and page script, no vscode.
-// Messages from the page: ready, recheck, openClaude, signedIn {value}, saveProfile {name, notes}, pickFolder, goto {step}, next, back, sendPrompt, finish, skip.
+// Messages from the page: ready, recheck, install, openExtensions, openVsx, openClaude, signedIn {value}, saveProfile {name, notes}, pickFolder, goto {step}, next, back, sendPrompt, finish, skip.
 // Messages to the page: model {model}, folder {path}, promptResult {mode: 'prefilled' | 'clipboard' | 'failed'}.
 const { renderShell } = require('../ui/glassStyles');
 
@@ -28,6 +28,10 @@ const CSS = `
 .wel .link { background: none; border: 0; color: var(--dim); text-decoration: underline; cursor: pointer; padding: 4px; }
 .wel .ok { color: var(--accent-fg); font-weight: 600; } .wel .warn { color: var(--dim); }
 .wel code { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.wel .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.wel .bar span { display: block; width: 35%; height: 100%; border-radius: 3px; background: var(--accent); animation: welslide 1.2s ease-in-out infinite; }
+@keyframes welslide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .wel .bar span { animation: none; width: 100%; opacity: .6; } }
 .wel .peek { max-height: 120px; overflow: auto; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; white-space: pre-wrap; color: var(--dim); }`;
 
 const JS = `(function () {
@@ -43,13 +47,24 @@ const JS = `(function () {
 
   function step0(p) {
     add(p, h('h1', '', 'Step 1: Claude Code'));
+    var st = (m.install && m.install.status) || 'idle';
     if (m.claudeCodeInstalled) {
       add(p, h('p', 'ok', 'Claude Code is installed.'), h('p', '', 'It is the chat that does the work. VS Claude shows what it knows and does.'));
       say('Found Claude Code. We are good.', 'dance');
+    } else if (st === 'installing') {
+      add(p, h('p', '', 'Installing Claude Code from Open VSX. This takes a moment and needs an internet connection.'));
+      var bar = h('div', 'bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Installing Claude Code'); add(bar, h('span')); add(p, bar);
+      add(p, h('p', 'warn', m.install.message || 'Downloading...'));
+      say('Fetching Claude Code for you. One moment.', 'chill');
+    } else if (st === 'failed') {
+      add(p, h('p', 'warn', 'Claude Code could not be installed automatically.'), h('p', '', m.install.message || 'The install did not finish.'));
+      var fb = h('div', 'row2'); add(fb, btn('Try again', 'primary', function () { send('install'); }), btn('Open in Extensions view', '', function () { send('openExtensions'); }), btn('Open VSX page', '', function () { send('openVsx'); }));
+      add(p, fb, btn('Check again', '', function () { send('recheck'); }));
+      say('The download failed. Try again, or install it by hand.', 'ask');
     } else {
-      add(p, h('p', 'warn', 'Claude Code is not installed yet.'), h('p', '', 'VS Claude downloads it from Open VSX when it is built. If it is missing: open the Extensions view (Ctrl+Shift+X, on a Mac Cmd+Shift+X), search for "Claude Code" by Anthropic and install it. Then press Check again.'));
-      add(p, btn('Check again', '', function () { send('recheck'); }));
-      say('I cannot see Claude Code yet. Install it, then press Check again.', 'ask');
+      add(p, h('p', 'warn', 'Claude Code is not installed yet.'), h('p', '', 'VS Claude installs it for you from Open VSX (it is Anthropic software and is not bundled).'));
+      add(p, btn('Install Claude Code', 'primary', function () { send('install'); }), btn('Check again', '', function () { send('recheck'); }));
+      say('I can fetch Claude Code for you. Press the button.', 'ask');
     }
   }
   function step1(p) {

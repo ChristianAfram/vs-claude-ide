@@ -35,8 +35,6 @@ jobs:
       - name: System packages
         run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libx11-dev libx11-xcb-dev libxkbfile-dev libsecret-1-dev libkrb5-dev fakeroot rpm dpkg
       - run: corepack enable && pnpm install --frozen-lockfile
-      - name: Claude Code (downloaded from Open VSX, not stored in this repository)
-        run: node scripts/vs-claude-fetch-claude-code.mjs linux-x64
       - run: pnpm run gulp vscode-linux-x64-min
       - run: pnpm run gulp vscode-linux-x64-prepare-deb vscode-linux-x64-build-deb
       - run: pnpm run gulp vscode-linux-x64-prepare-rpm vscode-linux-x64-build-rpm
@@ -58,7 +56,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: corepack enable && pnpm install --frozen-lockfile
-      - run: node scripts/vs-claude-fetch-claude-code.mjs win32-x64
       - run: pnpm run gulp vscode-win32-x64-min
       - run: pnpm run gulp vscode-win32-x64-inno-updater vscode-win32-x64-user-setup
       - name: zip
@@ -87,7 +84,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: corepack enable && pnpm install --frozen-lockfile
-      - run: node scripts/vs-claude-fetch-claude-code.mjs darwin-${{ matrix.arch }}
       - run: pnpm run gulp vscode-darwin-${{ matrix.arch }}-min
       - name: zip
         run: ditto -c -k --keepParent "../VSCode-darwin-${{ matrix.arch }}/VS Claude.app" "vs-claude-darwin-${{ matrix.arch }}-${GITHUB_REF_NAME}.zip"

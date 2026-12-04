@@ -51,8 +51,15 @@ function cleanFolder(value) {
 	return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 500);
 }
 
+/** The Claude Code install state for the page: { status: idle | installing | installed | failed, message }. Installed always wins. */
+function cleanInstall(raw, installed) {
+	if (installed) { return { status: 'installed', message: '' }; }
+	const status = raw && ['idle', 'installing', 'failed'].includes(raw.status) ? raw.status : 'idle';
+	return { status, message: String(raw && raw.message || '').replace(/[\u0000-\u001f\u007f<>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240) };
+}
+
 /** status per step: done | current | todo. The profile step is done when a name or a notes folder is set. */
-function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesOk }) {
+function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesOk, install }) {
 	const s = normalizeState(state);
 	const done = {
 		claudeCode: claudeCodeInstalled === true,
@@ -61,7 +68,7 @@ function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesO
 		brain: s.done,
 	};
 	const steps = STEP_IDS.map((id, i) => ({ id, status: done[id] ? 'done' : i === s.step ? 'current' : 'todo' }));
-	return { step: s.step, steps, claudeCodeInstalled: claudeCodeInstalled === true, signedIn: s.signedIn, userName: cleanName(userName), notesDir: cleanFolder(notesDir), templatesOk: templatesOk !== false, finished: s.done };
+	return { step: s.step, steps, claudeCodeInstalled: claudeCodeInstalled === true, signedIn: s.signedIn, userName: cleanName(userName), notesDir: cleanFolder(notesDir), templatesOk: templatesOk !== false, finished: s.done, install: cleanInstall(install, claudeCodeInstalled === true) };
 }
 
 /**

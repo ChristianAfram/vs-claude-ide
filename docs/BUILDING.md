@@ -13,7 +13,6 @@ The build is the standard Code - OSS gulp build with the changes in `docs/BRANDI
 
 ```
 pnpm install --frozen-lockfile
-node scripts/vs-claude-fetch-claude-code.mjs            # Claude Code from Open VSX for this platform
 export VS_CLAUDE_SEQUENTIAL_BUNDLE=1                      # bundle one entry point at a time (memory)
 pnpm run gulp vscode-linux-x64-min                        # or vscode-win32-x64-min, vscode-darwin-arm64-min, vscode-darwin-x64-min
 ```
