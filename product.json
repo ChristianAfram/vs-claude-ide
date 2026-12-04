@@ -2,6 +2,7 @@
 	"nameShort": "VS Claude",
 	"nameLong": "VS Claude",
 	"applicationName": "vs-claude",
+	"vsClaudeVersion": "0.1.0",
 	"dataFolderName": ".vs-claude",
 	"sharedDataFolderName": ".vs-claude-shared",
 	"win32MutexName": "vsclaude",

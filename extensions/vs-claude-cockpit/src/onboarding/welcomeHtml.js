@@ -104,7 +104,7 @@ const JS = `(function () {
   function render() {
     root.textContent = '';
     var wel = h('div', 'wel'), box = h('div', 'box'), top = h('div', 'top');
-    pet = VSC_CRAB.make('wave', 96); bubble = h('div', 'bubble', saying || 'Hi, I am Clawd. Four short steps and you are set.'); bubble.setAttribute('role', 'status');
+    pet = VSC_CRAB.make('wave', 96); bubble = h('div', 'bubble', saying || "Let's make Claude yours."); bubble.setAttribute('role', 'status');
     var logo = h('img', 'logo'); logo.src = window.__logo; logo.alt = 'VS Claude'; add(top, logo, pet, bubble);
     var dots = h('div', 'dots'); dots.setAttribute('role', 'tablist');
     m.steps.forEach(function (s, i) { var d = h('button', 'dot ' + (i === m.step ? 'current' : s.status === 'done' ? 'done' : '')); d.type = 'button'; d.title = TITLES[i]; d.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + TITLES[i] + (s.status === 'done' ? ' (done)' : '')); d.addEventListener('click', function () { send('goto', { step: i }); }); dots.appendChild(d); });

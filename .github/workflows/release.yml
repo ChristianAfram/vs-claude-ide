@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v1.0.0 to build every package and attach it to a GitHub release.
+# Push a tag such as v0.1.0 to build every package and attach it to a GitHub release.
 # Builds are NOT signed: macOS shows "unidentified developer" (right-click, Open, the first time) and Windows SmartScreen shows a warning.
 on:
   push:

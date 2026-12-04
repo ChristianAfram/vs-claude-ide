@@ -6,6 +6,8 @@ VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source 
 
 > VS Claude is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic or Microsoft. "Claude" and "Claude Code" are trademarks of Anthropic; "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Claude Code is Anthropic's proprietary extension: it is **not** part of this repository and **not** bundled in any VS Claude package. The welcome screen installs it from Open VSX on the first run, and you need your own Claude account to use it.
 
+**Version v0.1.0** (VS Claude release number; the Code - OSS base version used by the build stays 1.149.0 in `package.json`).
+
 ## What is in it
 
 - Claude Code in the right-hand side bar, the built-in Copilot chat switched off, extensions from Open VSX.
