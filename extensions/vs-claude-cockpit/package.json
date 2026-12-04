@@ -283,6 +283,12 @@
           "default": false,
           "description": "Away inbox: allow queueing and starting away jobs. Off until the runner's safety review is done; the screen shows a locked state."
         },
+        "vsClaude.usage.poll": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Usage screen: every few minutes while the app is open, read your Claude sign-in token (read-only) and ask Anthropic's usage endpoint for the 5-hour and weekly numbers. Works on Linux, macOS and Windows. Turn off to use only the numbers the Claude Code status line writes."
+        },
         "vsClaude.sounds": {
           "type": "boolean",
           "default": true,

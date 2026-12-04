@@ -17,7 +17,7 @@ VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source 
 | Home | Greeting, today's plan and tasks, usage, recent sessions, quick cards |
 | Sessions | Every Claude session by project, searchable, with a summary and a resume command |
 | Tasks | Markdown checkbox tasks from your notes folder, plus the tasks Claude logs for itself |
-| Usage | The 5-hour and weekly Claude limits, history chart (needs the status line hook) |
+| Usage | The 5-hour and weekly Claude limits, history chart (polled by the app every 5 minutes on all three OSes; the status line hook also feeds it) |
 | Skills | Your skills, with what each does and how often sessions used it |
 | Memory & Soul | `SOUL.md` and `MEMORY.md` as readable cards with source and date |
 | Knowledge | Your knowledge files by topic |

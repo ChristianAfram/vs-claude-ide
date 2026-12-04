@@ -28,7 +28,7 @@ test('every menu command is declared and every command is implemented', () => {
 });
 
 test('configuration and defaults per contract', () => {
-	assert.deepStrictEqual(Object.keys(pkg.contributes.configuration.properties).sort(), ['vsClaude.away.enabled', 'vsClaude.claudeDir', 'vsClaude.graphPath', 'vsClaude.live.enabled', 'vsClaude.live.speed', 'vsClaude.sounds', 'vsClaude.userName', 'vsClaude.vaultPath']);
+	assert.deepStrictEqual(Object.keys(pkg.contributes.configuration.properties).sort(), ['vsClaude.away.enabled', 'vsClaude.claudeDir', 'vsClaude.graphPath', 'vsClaude.live.enabled', 'vsClaude.live.speed', 'vsClaude.sounds', 'vsClaude.usage.poll', 'vsClaude.userName', 'vsClaude.vaultPath']);
 	assert.deepStrictEqual(pkg.contributes.configurationDefaults, {
 		'chat.disableAIFeatures': true, 'chat.commandCenter.enabled': false, 'claudeCode.preferredLocation': 'sidebar', 'workbench.startupEditor': 'none', 'workbench.secondarySideBar.defaultVisibility': 'visible',
 	});
@@ -49,6 +49,7 @@ const WRITERS = {
 	'taskWrite.js': 'allowed write 2: tick one byte in place',
 	'away.js': 'allowed write 4: job store under ~/.claude/away (temp + rename, 0600)',
 	'awayEnable.js': 'allowed write 4: the runner enabled record ~/.claude/away/enabled, written while vsClaude.away.enabled is true and removed when false',
+	'usagePoll.js': 'allowed write 5: <claudeDir>/usage/latest.json, log.csv and poll-status.txt (the same files bin/vsc-statusline.js writes), 0600, temp + rename for latest.json',
 	'awayClean.js': 'allowed write 4: Drop removes jobs/<id>/ (checked path, never through a link, never outside the store)',
 	'awayRun.js': 'allowed write 4: worktrees, job folders, Keep (merge) and Drop, only under ~/.claude/away and the job project\'s away/<id> branch',
 };

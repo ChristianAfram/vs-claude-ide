@@ -23,6 +23,7 @@ const { toggleTask, parseTaskLine } = require('./data/taskWrite');
 const { renderTasksHtml } = require('./tasks/tasksHtml');
 const registerKnowledge = require('./knowledge/register').register;
 const registerUsage = require('./usage/register').register;
+const { startPoller: startUsagePoller } = require('./data/usagePoll');
 const registerLive = require('./live/register').register;
 const registerRadar = require('./radar/register').register;
 const registerAway = require('./away/register').register;
@@ -208,6 +209,9 @@ function activate(context) {
 	const memoryPanel = createMemory(context);
 	const knowledge = registerKnowledge(context, vscode, { claudeDir, tabIcon: n => tabIcon(context, n) });
 	const usageScreen = registerUsage(context, vscode, { claudeDir, tabIcon: n => tabIcon(context, n) });
+	// Usage numbers on every OS: ask Anthropic's usage endpoint every few minutes while the app is open (src/data/usagePoll.js); off with vsClaude.usage.poll.
+	const usagePoller = startUsagePoller({ get claudeDir() { return claudeDir(); }, enabled: () => cfg().get('usage.poll', true) === true, onResult: r => { if (r.ok) { refreshUsage(); } } });
+	context.subscriptions.push({ dispose: () => usagePoller.stop() });
 	registerLive(context, vscode, { claudeDir });
 	const tab = n => tabIcon(context, n);
 	registerRadar(context, vscode, { claudeDir, vaultPath: () => vaultDir(), tabIcon: tab, log: m => console.log('[vs-claude radar]', m) });

@@ -16,7 +16,7 @@ Home, Sessions, Tasks, Usage, Skills, Memory & Soul, Knowledge, Live, Focus, Rad
 What each reads (all under the Claude folder, setting `vsClaude.claudeDir`, default `~/.claude`, unless noted):
 
 - Skills: `skills/*/SKILL.md`. Knowledge: `knowledge/**/*.md`. Memory & Soul: `SOUL.md`, `MEMORY.md`, `projects/*/memory/`. See `claude-setup/README.md`.
-- Sessions, Brain, Usage history: `projects/**/*.jsonl` session logs. Usage: `usage/latest.json` and `usage/log.csv`, written by `bin/vsc-statusline.js`. Live: `live/events.jsonl`, written by `bin/vsc-live-hook.js`.
+- Sessions, Brain, Usage history: `projects/**/*.jsonl` session logs. Usage: `usage/latest.json` and `usage/log.csv`, written by `bin/vsc-statusline.js` and by the built-in poller `src/data/usagePoll.js` (every 5 minutes while the app is open, on Linux, macOS and Windows; setting `vsClaude.usage.poll`). Live: `live/events.jsonl`, written by `bin/vsc-live-hook.js`.
 - Tasks, Focus, Home: Markdown checkbox lines in the notes folder (`vsClaude.vaultPath`, default `~/Notes`). Radar: reads `/proc` and cgroups, so it is Linux-only and shows empty data on Windows and macOS (not ported; the `vsc-task` CLI finds the notes folder from `VSC_VAULT`, else from the `vsClaude.vaultPath` setting in the app's user `settings.json`, else `~/Notes`).
 
 ## Allowed writes
@@ -27,7 +27,8 @@ Everything is read-only except:
 2. Ticking a task box on its own line (Tasks, Home, Focus): one byte is changed in place, only if the line still matches what the board read.
 3. The Away store under `~/.claude/away/` and git worktrees and `away/<id>` branches of the job's project (Keep merges only after a click).
 4. `bin/vsc-statusline.js` and `bin/vsc-live-hook.js` write `usage/` and `live/` in the Claude folder (they run as Claude Code hooks).
-5. The welcome screen stores a flag in the editor's global state and the two settings `vsClaude.userName` and `vsClaude.vaultPath`.
+5. `src/data/usagePoll.js` writes the same `usage/` files (and `poll-status.txt`) from inside the app. It reads the Claude sign-in token read-only (`~/.claude/.credentials.json`, or the macOS Keychain entry `Claude Code-credentials` when that file is missing), sends it only to `https://api.anthropic.com/api/oauth/usage`, never refreshes, writes or logs it.
+6. The welcome screen stores a flag in the editor's global state and the two settings `vsClaude.userName` and `vsClaude.vaultPath`.
 
 `test/manifest.test.js` fails if any other source file writes.
 
