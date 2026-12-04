@@ -1,7 +1,7 @@
 'use strict';
 // The welcome page: Clawd (the crab) walks the owner through four short steps. Pure markup and page script, no vscode.
-// Messages from the page: ready, recheck, install, openExtensions, openVsx, openClaude, signedIn {value}, saveProfile {name, notes}, pickFolder, goto {step}, next, back, sendPrompt, finish, skip.
-// Messages to the page: model {model}, folder {path}, promptResult {mode: 'prefilled' | 'clipboard' | 'failed'}.
+// Messages from the page: ready, recheck, install, openExtensions, openVsx, openClaude, signedIn {value}, saveProfile {name, notes}, pickFolder, goto {step}, next, back, sendPrompt, copyPrompt, getPrompt, finish, skip.
+// Messages to the page: model {model}, folder {path}, promptResult {mode: 'prefilled' | 'clipboard' | 'failed'}, promptCopied {ok}, promptText {text}.
 const { renderShell } = require('../ui/glassStyles');
 
 // The VS Claude mark (same artwork as src/vs/workbench/browser/media/code-icon.svg), inlined so the page needs no file access.
@@ -32,12 +32,16 @@ const CSS = `
 .wel .bar span { display: block; width: 35%; height: 100%; border-radius: 3px; background: var(--accent); animation: welslide 1.2s ease-in-out infinite; }
 @keyframes welslide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 @media (prefers-reduced-motion: reduce) { .wel .bar span { animation: none; width: 100%; opacity: .6; } }
+.wel .promptbox summary { cursor: pointer; color: var(--dim); font-size: 13px; padding: 4px 0; width: max-content; }
+.wel .promptbox summary:hover { color: var(--text); }
+.wel .promptbox .peek { margin-top: 8px; max-height: 220px; user-select: text; }
+.wel .btn:focus-visible, .wel .promptbox summary:focus-visible, .wel .peek:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wel .peek { max-height: 120px; overflow: auto; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; white-space: pre-wrap; color: var(--dim); }`;
 
 const JS = `(function () {
   var api = acquireVsCodeApi(); var root = document.getElementById('root');
   var TITLES = ['Claude Code', 'Sign in', 'About you', 'Your Claude brain'];
-  var m = null, pet = null, bubble = null, saying = '', result = null;
+  var m = null, pet = null, bubble = null, saying = '', result = null, promptText = null, copyBtn = null, copyTimer = null, peekEl = null;
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined) { e.textContent = text; } return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) { if (arguments[i]) { p.appendChild(arguments[i]); } } return p; }
   function btn(text, cls, fn) { var b = h('button', 'btn ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
@@ -95,8 +99,13 @@ const JS = `(function () {
     else if (result === 'clipboard') { add(p, h('p', 'ok', 'The prompt is copied. Click the chat box, press Ctrl+V (Mac: Cmd+V), then Enter.')); say('Press Ctrl+V in the chat, then Enter.', 'wave'); }
     else if (result === 'failed') { add(p, h('p', 'warn', 'Could not reach Claude Code. Is it installed and signed in?')); say('Something is off. Check steps 1 and 2.', 'ask'); }
     else { say('Ready when you are. One click.', 'chill'); }
-    var row = h('div', 'row2'); add(row, btn(result ? 'Send it again' : 'Set up my Claude brain', 'primary', function () { send('sendPrompt'); }));
+    var row = h('div', 'row2'); copyBtn = btn('Copy prompt', '', function () { send('copyPrompt'); });
+    copyBtn.setAttribute('aria-label', 'Copy the setup prompt to the clipboard');
+    add(row, btn(result ? 'Send it again' : 'Set up my Claude brain', 'primary', function () { send('sendPrompt'); }), copyBtn);
     add(p, row);
+    var det = h('details', 'promptbox'); var sum = h('summary', '', 'Show prompt'); peekEl = h('div', 'peek', promptText === null ? 'Loading...' : promptText); peekEl.tabIndex = 0; peekEl.setAttribute('aria-label', 'The setup prompt');
+    det.addEventListener('toggle', function () { if (det.open && promptText === null) { send('getPrompt'); } });
+    add(det, sum, peekEl); add(p, det);
     if (result) { add(p, btn('All done', '', function () { send('finish'); })); }
   }
   var BUILD = [step0, step1, step2, step3];
@@ -117,10 +126,17 @@ const JS = `(function () {
     add(box, top, dots, p); wel.appendChild(box); root.appendChild(wel);
     wel._p = p; root._p = p;
   }
+  function copied(ok) {
+    if (!copyBtn) { return; }
+    var b = copyBtn; b.textContent = ok ? 'Copied' : 'Copy failed'; clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { b.textContent = 'Copy prompt'; }, 2000);
+  }
   window.addEventListener('message', function (ev) {
     var d = ev.data || {};
     if (d.type === 'model') { m = d.model; render(); }
     else if (d.type === 'folder' && root._p && root._p._folder) { root._p._folder(String(d.path || '')); }
+    else if (d.type === 'promptCopied') { copied(d.ok !== false); }
+    else if (d.type === 'promptText') { promptText = String(d.text || ''); if (peekEl) { peekEl.textContent = promptText; } }
     else if (d.type === 'promptResult') { result = d.mode; if (m) { render(); } }
   });
   send('ready');

@@ -77,3 +77,47 @@ test('the page: strict CSP with a nonce, script parses, no innerHTML, no hard-co
 	assert.ok(!/innerHTML|eval\(/.test(JS));
 	assert.ok(JS.includes('sendPrompt') && JS.includes('skip') && JS.includes('finish'));
 });
+
+function fakeWelcome(opts = {}) {
+	const { register } = require('../src/onboarding/register');
+	const sent = []; const clip = []; let handler;
+	const vscode = {
+		workspace: { getConfiguration: () => ({ get: (k, d) => d, update: async () => { } }) },
+		extensions: { getExtension: () => undefined },
+		env: { clipboard: { writeText: async t => { if (opts.clipFails) { throw new Error('no'); } clip.push(t); } } },
+		commands: { registerCommand: () => ({ dispose() { } }), executeCommand: async () => { } },
+		window: { createWebviewPanel: () => ({ webview: { cspSource: 'x', postMessage: m => { sent.push(m); }, onDidReceiveMessage: fn => { handler = fn; } }, onDidDispose() { }, reveal() { }, dispose() { } }), withProgress: async (o, f) => f() },
+		ProgressLocation: { Notification: 15 }, ViewColumn: { Active: -1 },
+	};
+	const ctx = { subscriptions: [], globalState: { get: () => ({ done: true }), update: async () => { } } };
+	register(ctx, vscode, { claudeDir: () => '/c' }).show();
+	return { sent, clip, send: m => handler(m) };
+}
+
+test('copyPrompt: the extension host copies the full prompt and the page is told', async () => {
+	const w = fakeWelcome();
+	await w.send({ type: 'copyPrompt' });
+	assert.equal(w.clip.length, 1);
+	assert.match(w.clip[0], /personal Claude brain/);
+	assert.deepEqual(w.sent.filter(m => m.type === 'promptCopied'), [{ type: 'promptCopied', ok: true }]);
+});
+
+test('copyPrompt: a failing clipboard is reported, not thrown', async () => {
+	const w = fakeWelcome({ clipFails: true });
+	await w.send({ type: 'copyPrompt' });
+	assert.deepEqual(w.sent.filter(m => m.type === 'promptCopied'), [{ type: 'promptCopied', ok: false }]);
+});
+
+test('getPrompt: the page can read the same prompt before copying', async () => {
+	const w = fakeWelcome();
+	await w.send({ type: 'getPrompt' });
+	await w.send({ type: 'copyPrompt' });
+	assert.equal(w.sent.find(m => m.type === 'promptText').text, w.clip[0]);
+});
+
+test('the page: Copy prompt button, Copied confirmation for 2 s, native Show prompt disclosure', () => {
+	assert.doesNotThrow(() => new Function(JS));
+	assert.ok(JS.includes("'Copy prompt'") && JS.includes("'Copied'") && JS.includes('2000'));
+	assert.ok(JS.includes("send('copyPrompt')") && JS.includes("'details'") && JS.includes("send('getPrompt')"));
+	assert.ok(!JS.includes('navigator.clipboard'));
+});

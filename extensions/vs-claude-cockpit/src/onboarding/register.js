@@ -40,8 +40,16 @@ function register(context, vscode, deps = {}) {
 	const post = () => { if (panel) { panel.webview.postMessage({ type: 'model', model: model() }); } };
 	async function apply(action) { await setState(W.reduce(getState(), action)); post(); }
 
+	function buildPrompt() {
+		return W.buildSetupPrompt({ templatesDir, claudeDir: deps.claudeDir ? deps.claudeDir() : path.join(require('os').homedir(), '.claude'), userName: cfg().get('userName', ''), notesDir: cfg().get('vaultPath', ''), binDir: path.join(__dirname, '..', '..', 'bin') });
+	}
+	// The "Copy prompt" button: the full prompt goes to the clipboard through the extension host (a webview has no reliable clipboard).
+	async function copyPrompt() {
+		try { await vscode.env.clipboard.writeText(buildPrompt()); return true; } catch { return false; }
+	}
+
 	async function sendPrompt() {
-		const prompt = W.buildSetupPrompt({ templatesDir, claudeDir: deps.claudeDir ? deps.claudeDir() : path.join(require('os').homedir(), '.claude'), userName: cfg().get('userName', ''), notesDir: cfg().get('vaultPath', ''), binDir: path.join(__dirname, '..', '..', 'bin') });
+		const prompt = buildPrompt();
 		await vscode.env.clipboard.writeText(prompt);
 		if (!installed()) { return 'failed'; }
 		try {
@@ -79,6 +87,8 @@ function register(context, vscode, deps = {}) {
 					break;
 				}
 				case 'sendPrompt': { const mode = await sendPrompt(); if (panel) { panel.webview.postMessage({ type: 'promptResult', mode }); } break; }
+				case 'copyPrompt': { const ok = await copyPrompt(); if (panel) { panel.webview.postMessage({ type: 'promptCopied', ok }); } break; }
+				case 'getPrompt': if (panel) { panel.webview.postMessage({ type: 'promptText', text: buildPrompt() }); } break;
 				case 'finish': await apply({ type: 'done' }); if (panel) { panel.dispose(); } break;
 				case 'skip': await apply({ type: 'skip' }); if (panel) { panel.dispose(); } break;
 			}
