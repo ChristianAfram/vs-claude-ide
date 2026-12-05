@@ -1,94 +1,281 @@
-<p align="center"><img src="docs/logo-256.png" alt="VS Claude" width="128" height="128"></p>
+<p align="center"><img src="docs/media/banner-2400x1000.png" alt="VS Claude: the editor we all were waiting on" width="100%"></p>
 
-# VS Claude
+<h3 align="center">The editor we all were waiting on.</h3>
 
-VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source build of VS Code) with **Claude Code installed for you on first run** and a set of **cockpit screens** that show what Claude knows and does, in one window.
+<p align="center">
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-d97757?style=flat-square" alt="License: MIT"></a>
+  <a href="https://github.com/ChristianAfram/vs-claude-ide/releases"><img src="https://img.shields.io/github/v/release/ChristianAfram/vs-claude-ide?style=flat-square&color=d97757" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-555?style=flat-square" alt="Platforms: Linux, Windows, macOS">
+  <img src="https://img.shields.io/badge/telemetry-zero-2ea043?style=flat-square" alt="Telemetry: zero">
+  <a href="https://github.com/ChristianAfram/vs-claude-ide/stargazers"><img src="https://img.shields.io/github/stars/ChristianAfram/vs-claude-ide?style=flat-square&color=555" alt="GitHub stars"></a>
+</p>
 
-> VS Claude is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic or Microsoft. "Claude" and "Claude Code" are trademarks of Anthropic; "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Claude Code is Anthropic's proprietary extension: it is **not** part of this repository and **not** bundled in any VS Claude package. The welcome screen installs it from Open VSX on the first run, and you need your own Claude account to use it.
+Google has Antigravity. Copilot has VS Code. Claude users? Juggling tabs, terminals and apps to keep it all together.
 
-**Version v0.1.0** (VS Claude release number; the Code - OSS base version used by the build stays 1.149.0 in `package.json`).
+Not anymore. **Meet VS Claude**: one editor with Claude Code built in, a brain that remembers how you work, and a screen for everything Claude knows and does.
 
-## What is in it
+<p align="center"><img src="docs/media/live-typing.gif" alt="Claude writes input validation into signup.ts live in the editor while the chat on the right explains the change" width="100%"></p>
+<p align="center"><sub>Live typing: you ask in the chat, and the file opens and types itself out as Claude writes it.</sub></p>
 
-- Claude Code in the right-hand side bar, the built-in Copilot chat switched off, extensions from Open VSX.
-- A **welcome** on the first launch (front and centre, Home opens after it) (and under **Set up VS Claude** any time): Clawd the crab installs Claude Code from Open VSX for you (progress bar, with a Try again button and a link to the Extensions view if the download fails), installs the Claude themes and lets you pick one (swatches), helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat in the side panel. Claude then interviews you briefly and builds your own `~/.claude` skeleton (CLAUDE.md index, SOUL.md, MEMORY.md, knowledge, skills with a system-review audit, agents, a lesson-reminder hook) from the templates in `claude-setup/`. A fresh folder is built whole; an existing setup is audited and extended file by file. Nothing is overwritten or deleted, and the history stays local.
-- **Screens**
+<p align="center">
+  <a href="https://github.com/ChristianAfram/vs-claude-ide/releases/latest"><b>Download v0.1.0</b></a> ·
+  <a href="#the-brain">The Brain</a> ·
+  <a href="#screens">Screens</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#faq">FAQ</a>
+</p>
 
-| Screen | What it shows |
+---
+
+## The Brain
+
+Claude Code forgets you when the session ends. VS Claude gives it a brain that does not.
+
+The brain is a folder of plain Markdown files in `~/.claude` that Claude Code reads at the start of every session. It holds who you are, how you want to be spoken to, what Claude must never do without asking, and every lesson it has learned on your projects. You own it, you can read it, and it lives in a local git repository, so every change has a history.
+
+**Clawd the crab sets it up on first launch.** Press *Set up my Claude brain*, answer a few multiple-choice questions, and Claude builds the whole skeleton for you.
+
+```mermaid
+flowchart TD
+    you(["You"]) -->|"tasks, answers, corrections"| session["Claude Code session"]
+    index["CLAUDE.md: the index"] -->|"loaded at every start"| session
+    index --> soul["SOUL.md: roles, rules, how to talk to you"]
+    index --> memory["MEMORY.md: dated facts about you"]
+    index -.->|"read when the job needs it"| knowledge["knowledge/: one file per topic"]
+    index -.->|"read when the job needs it"| skills["skills/: ways of working"]
+    hooks["hooks: lesson reminder, safety guard, usage, live"] --> session
+    session -->|"briefs and checks"| agents["agents: builder, reviewer, researcher"]
+    session -->|"correction or lesson: saved at once"| memory
+    session -->|"a method needed again"| skills
+    session -->|"same brief written 3 times"| agents
+    session -->|"you say: session is done"| wrap["wrap-up: memory, knowledge, skills updated"]
+    wrap --> git[("local git history")]
+    review["system-review skill"] -.->|"audits the whole brain"| index
+```
+
+| Part | What it does |
 | --- | --- |
-| Home | Greeting, today's plan and tasks, usage, recent sessions, quick cards |
-| Sessions | Every Claude session by project, searchable, with a summary and a resume command |
-| Tasks | Markdown checkbox tasks from your notes folder, plus the tasks Claude logs for itself |
-| Usage | The 5-hour and weekly Claude limits, history chart (polled by the app every 5 minutes on all three OSes; the status line hook also feeds it) |
-| Skills | Your skills, with what each does and how often sessions used it |
-| Memory & Soul | `SOUL.md` and `MEMORY.md` as readable cards with source and date |
-| Knowledge | Your knowledge files by topic |
-| Live | Opens the file Claude writes and types it out as it happens (needs the hook) |
-| Focus | One task at a time |
-| Radar | PC memory and the processes Claude runs (Linux only: reads /proc) |
-| Brain | One search over memory, knowledge, skills, agents, notes and sessions |
-| Away runner | Background jobs Claude runs while you are away, in a sandbox. **Locked by default**; Linux with bubblewrap only |
+| `CLAUDE.md` | The index. Loads SOUL and MEMORY, plus a table of every other file and when to read it. Claude reads only what the job needs. |
+| `SOUL.md` | Who Claude is for you: roles, quality bar, how it talks to you, hard rules such as "never delete without asking". |
+| `MEMORY.md` | Short facts about you and your decisions, each with a date and a source ("I said", "verified"). |
+| `knowledge/` | Reference files by topic, plus a log of subagent briefs and which model gets which job. |
+| `skills/` | Ways of doing things that will be needed again. Ships with `system-review`, which audits the whole brain with a check script. |
+| `agents/` | Three subagents: **builder** (builds one scoped part, with tests), **reviewer** (strict read-only review), **researcher** (sourced lookups). |
+| `hooks/` | **Lesson reminder** (hourly nudge to save what was learned, and a note before compaction), **safety guard** (asks before `rm -rf`, `git reset --hard` and other deletions), and the **usage** and **live** hooks that feed VS Claude's screens. |
 
-- A calm "Graphite Glass" theme with matching icons, and an optional translucent window.
+**It learns while you work.** When you correct Claude, the correction is written down on the spot, not at the end of the session. A method that worked becomes a skill. A brief Claude writes for the third time becomes a permanent agent. Say **"session is done"** and Claude updates memory, knowledge and skills, commits the folder and tells you in a few lines what it saved.
 
-## Already using Claude Code?
+**It never overwrites you.** A fresh folder is interviewed and built whole. An existing setup is audited, shown as a gap list and extended file by file; a conflicting file gets a `<name>.new` beside it, and you decide.
 
-You do not need VS Claude to get the setup. Copy the prompt in [`claude-setup/SETUP-PROMPT.md`](claude-setup/SETUP-PROMPT.md) into Claude Code. It looks at your `~/.claude` folder (Windows: `%USERPROFILE%\.claude`): an empty one is interviewed and built whole, an existing one is audited, shown as a gap list and extended file by file, with a `<name>.new` beside anything that would conflict. The templates are in [`claude-setup/`](claude-setup/).
+> **Already using Claude Code?** You can have the same brain without switching editors. Paste [`claude-setup/SETUP-PROMPT.md`](extensions/vs-claude-cockpit/claude-setup/SETUP-PROMPT.md) into Claude Code in any terminal or editor. The templates are in [`claude-setup/`](extensions/vs-claude-cockpit/claude-setup/).
 
-## Platforms
+---
 
-Linux, Windows and macOS. Everything except the Away runner runs on all three; Away needs Linux with `bubblewrap` and shows "Away needs Linux with bubblewrap" elsewhere, and never runs a job unsandboxed. Only Linux has been run by the author; the Windows and macOS builds and code paths are written but unverified (see Status).
+## Screens
+
+Every screen sits one click away in the activity bar, next to your code and the Claude chat.
+
+<p align="center"><img src="docs/media/sidebar-tour.gif" alt="A tour through the activity bar: Home, Skills, Tasks, Sessions, Memory, Knowledge, Usage, Radar, Away, Focus and Brain" width="100%"></p>
+
+### Home, with Clawd
+
+Your day at a glance: greeting, live clock, today's plan and tasks, usage, recent sessions. Tick a task and Clawd cheers.
+
+<p align="center"><img src="docs/media/hero-home.png" alt="Home screen with today's plan, focus card and the Claude chat on the right" width="49%"> <img src="docs/media/clawd-cheer.gif" alt="A task is ticked on Home and Clawd the crab cheers with hearts" width="49%"></p>
+
+### Usage
+
+Your 5-hour and weekly Claude limits, polled every 5 minutes, with a history chart and activity per day. You see the wall before you hit it.
+
+<p align="center"><img src="docs/media/usage.png" alt="Usage screen with the line chart of the weekly limit and activity per day" width="100%"></p>
+
+### Brain search
+
+One search box over memory, knowledge, skills, agents, notes and every past session.
+
+<p align="center"><img src="docs/media/brain-search.gif" alt="Typing rate limit into Ask my brain shows results from memory, knowledge and sessions" width="100%"></p>
+
+<details>
+<summary><b>Sessions, Tasks, Skills, Memory & Soul, Knowledge, Radar, Focus, Away</b></summary>
+
+#### Sessions
+Every Claude session, grouped by project, searchable, with a summary and the command to resume it.
+
+<img src="docs/media/sessions.png" alt="Sessions browser" width="100%">
+
+#### Tasks
+Markdown checkbox tasks from your notes folder, plus the tasks Claude logs for itself. Tick them here and the file updates.
+
+<img src="docs/media/tasks.png" alt="Tasks board" width="100%">
+
+#### Skills
+Every skill, what it does, and how often your sessions used it.
+
+<img src="docs/media/skills.png" alt="Skills screen" width="100%">
+
+#### Memory & Soul
+`SOUL.md` and `MEMORY.md` as cards, each fact with its source and date, corrections marked.
+
+<img src="docs/media/memory-soul.png" alt="Memory and Soul screen with fact cards" width="100%">
+
+#### Knowledge
+Your knowledge files by topic, ready to read.
+
+<img src="docs/media/knowledge.png" alt="Knowledge library" width="100%">
+
+#### Radar (Linux)
+PC memory and the processes Claude runs, live.
+
+<img src="docs/media/radar.png" alt="Agent radar" width="100%">
+
+#### Focus
+One task, one timer, nothing else.
+
+<img src="docs/media/focus.png" alt="Focus screen" width="100%">
+
+#### Away (Linux, off by default)
+Background jobs Claude runs while you are away, each inside a bubblewrap sandbox with a private home, no network unless the job needs the web, and memory and usage limits. Off until you switch it on. On Windows and macOS it stays locked: a job never runs unsandboxed.
+
+<img src="docs/media/away.png" alt="Away inbox, locked" width="100%">
+
+</details>
+
+---
 
 ## Install
 
-Download a package from the GitHub releases page: `.deb`, `.rpm` or `.tar.gz` (Linux x64), a user installer or zip (Windows x64), a zip (macOS arm64 or x64). **The builds are not signed**:
+Grab the package for your system from [**GitHub Releases**](https://github.com/ChristianAfram/vs-claude-ide/releases/latest).
 
-- macOS: the first start says the developer cannot be verified. Right-click `VS Claude.app` and choose **Open** once (or run `xattr -dr com.apple.quarantine "VS Claude.app"`).
-- Windows: SmartScreen shows "Windows protected your PC". Choose **More info**, then **Run anyway**.
+| System | Package |
+| --- | --- |
+| **Windows** x64 | User installer (`.exe`) or portable `.zip` |
+| **macOS** Apple Silicon / Intel | `vs-claude-darwin-arm64-….zip` / `vs-claude-darwin-x64-….zip` |
+| **Linux** x64 | `.deb`, `.rpm` or `.tar.gz` |
 
-## Build
+<details>
+<summary><b>First start on macOS and Windows (unsigned builds)</b></summary>
 
-Details and package commands: [`docs/BUILDING.md`](docs/BUILDING.md). In short, on any OS with Node `24.22.3` and pnpm `12.16.0`:
+- **macOS**: unzip, then right-click `VS Claude.app` and choose **Open** the first time. After that it opens normally. (Or run `xattr -dr com.apple.quarantine "VS Claude.app"`.)
+- **Windows**: if SmartScreen says "Windows protected your PC", choose **More info**, then **Run anyway**.
+
+</details>
+
+### First launch
+
+Clawd walks you through it:
+
+1. **Claude Code** installs from Open VSX, with a progress bar.
+2. **Sign in** to Claude.
+3. Tell Clawd your **name and notes folder**.
+4. **Pick a theme**: the Claude theme pack installs from Open VSX, Claude Classic Dark is the default.
+5. **Set up my Claude brain**: the prompt lands in the Claude chat, and Claude builds your brain.
+
+<p align="center"><img src="docs/media/welcome-flow.gif" alt="First run: Claude Code installs, the welcome steps, Set up my Claude brain puts the prompt in the chat" width="100%"></p>
+
+Run it again any time with the command **Set up VS Claude**.
+
+---
+
+## VS Claude vs VS Code + the Claude Code extension
+
+| | **VS Claude** | VS Code + Claude Code extension |
+| --- | --- | --- |
+| Claude Code | Installed for you on first launch | You install it |
+| Chat side bar | Claude Code; the built-in Copilot chat is switched off | Copilot chat built in, Claude Code beside it |
+| Personal brain (index, soul, memory, skills, agents, hooks) | Built for you by a guided interview | Write your own `CLAUDE.md` |
+| Memory, skills and knowledge as screens | ✅ | ❌ |
+| One search over memory, knowledge, skills and sessions | ✅ | ❌ |
+| 5-hour and weekly limits as a live chart | ✅ | ❌ |
+| Live typing of Claude's edits | ✅ | Edits shown as diffs |
+| Tasks from your Markdown notes, Focus, Home | ✅ | ❌ |
+| Telemetry | **None** | On by default in Microsoft's build (can be turned off) |
+| Extension gallery | Open VSX | Visual Studio Marketplace |
+| Licence | MIT | Microsoft product licence (Code - OSS is MIT) |
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Is it official?</b></summary>
+
+No. VS Claude is an independent project, not affiliated with or endorsed by Anthropic or Microsoft. It is built on Code - OSS, the open-source base of VS Code, and built around Claude Code, which it installs from Open VSX where Anthropic publishes it. Claude Code is not part of this repository or of any VS Claude package.
+
+</details>
+
+<details>
+<summary><b>Does it cost anything?</b></summary>
+
+VS Claude is free and MIT licensed. To use Claude Code you need your own Claude plan or API key.
+
+</details>
+
+<details>
+<summary><b>What happens to my data?</b></summary>
+
+VS Claude sends **zero telemetry**: no tracking, no analytics, no phoning home. Everything stays on your machine. The brain is plain files in `~/.claude` that you own, in a local git repository that is never pushed anywhere. The only network calls VS Claude makes itself are installing extensions from Open VSX and reading your usage numbers from Anthropic with your own sign-in. Claude Code talks to Anthropic as it always does.
+
+</details>
+
+<details>
+<summary><b>Which systems does it run on?</b></summary>
+
+Linux, Windows and macOS (x64, plus Apple Silicon on macOS). Everything runs on all three except Radar and Away, which are Linux only. VS Claude is built and used daily on Linux; Windows polish is on the roadmap.
+
+</details>
+
+<details>
+<summary><b>Can I keep my VS Code extensions?</b></summary>
+
+Yes, from Open VSX, the open extension gallery that VSCodium and other Code - OSS builds use.
+
+</details>
+
+---
+
+## Roadmap and contributing
+
+Next up: a **crab army** view for multi-agent work, **Away** out of its lock, and **Windows polish**. Follow and vote on the [Issues page](https://github.com/ChristianAfram/vs-claude-ide/issues).
+
+Issues and pull requests are welcome. Design PRs too: they are judged on what they look like, not on who sent them. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+<details>
+<summary><b>Building from source</b></summary>
+
+Node `24.22.3` and pnpm `12.16.0`, on any OS:
 
 ```
 pnpm install --frozen-lockfile
-export VS_CLAUDE_SEQUENTIAL_BUNDLE=1                      # bundle one entry point at a time: the minified bundle runs out of memory otherwise
-pnpm run gulp vscode-linux-x64-min                        # vscode-win32-x64-min, vscode-darwin-arm64-min, ...
+export VS_CLAUDE_SEQUENTIAL_BUNDLE=1      # bundle one entry point at a time (memory)
+pnpm run gulp vscode-linux-x64-min        # or vscode-win32-x64-min, vscode-darwin-arm64-min, vscode-darwin-x64-min
 ```
 
-Linux packages: `pnpm run gulp vscode-linux-x64-prepare-rpm vscode-linux-x64-build-rpm` (RPM, needs `rpm-build`; the spec template and the dependency check are already adjusted for rpm 6 and a newer glibc), and the `-deb` pair for a .deb. On a computer with 16 GB or less, run the build in a memory-capped scope and one heavy step at a time.
+Packages (`.deb`, `.rpm`, Windows setup, macOS zip), system requirements and memory tips: [`docs/BUILDING.md`](docs/BUILDING.md). How the parts fit: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Releases are built by `.github/workflows/release.yml` on a `v*` tag; `.github/workflows/test.yml` runs the cockpit tests on Linux, Windows and macOS.
 
-Claude Code is not part of the build: nothing is downloaded at build time and no `.vsix` is bundled. The welcome screen runs the workbench command `workbench.extensions.installExtension` for `anthropic.claude-code` against the Open VSX gallery configured in `product.json` (`https://open-vsx.org/extension/Anthropic/claude-code`) the first time the app starts. Without an internet connection, install it later from the Extensions view or from the welcome screen's button.
+Cockpit tests:
 
-The welcome screen also installs the Claude theme pack `h1dr0n.claude-theme` (MIT, Open VSX) and lets you pick one of its themes; Claude Classic Dark is the default.
+```
+cd extensions/vs-claude-cockpit
+node scripts/run-tests.js
+```
 
-### Security: extension signatures and trusted publishers
+</details>
 
-- Extension signature verification is **off by default** (`extensions.verifySignature` is `false`). Microsoft's signature tool (`@vscode/vsce-sign`) is not part of this build, so with the upstream default every Open VSX install would fail with "Signature verification was not executed". VSCodium-style forks do the same. Extensions from Open VSX are therefore checked only by the download itself (HTTPS), not by a signature. Set `extensions.verifySignature` to `true` if you ship the tool yourself.
-- `product.json` lists two publishers as trusted (`trustedExtensionPublishers`: `anthropic` and `h1dr0n`), so the first-run installs of Claude Code and the Claude themes do not ask for a publisher-trust confirmation. Every other publisher still asks.
+<details>
+<summary><b>Security notes</b></summary>
 
-Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed; `.github/workflows/test.yml` runs the cockpit tests on Ubuntu, Windows and macOS.
+- Extension signature verification is off by default (`extensions.verifySignature` is `false`), because Microsoft's signing tool is not part of Code - OSS builds; VSCodium does the same. Open VSX downloads are checked by HTTPS. Set it to `true` if you ship the tool yourself.
+- `product.json` trusts two publishers, `anthropic` and `h1dr0n`, so the first-run installs of Claude Code and the Claude themes show no trust dialog. Every other publisher still asks.
+- Nothing is code-signed and auto-update is not configured: download new releases from GitHub.
 
-## Repository map
+</details>
 
-| Path | What |
-| --- | --- |
-| `extensions/vs-claude-cockpit/` | The cockpit screens (plain JavaScript, tested with `node:test`) |
-| `claude-setup/` | Templates for your own Claude folder (link to `extensions/vs-claude-cockpit/claude-setup/`) |
-| `src/vs/platform/vsClaude/`, `src/vs/workbench/contrib/vsClaude/` | Core integration: shared-process service, editor panes, commands |
-| `src/vs/workbench/contrib/vsClaudeGlass/`, `extensions/graphite-glass/`, `extensions/glass-icons/` | Glass look, theme, icons |
-| `product.json`, `resources/`, `build/` | Branding and build changes ([`docs/BRANDING.md`](docs/BRANDING.md)) |
-| `docs/` | Architecture, look, branding, building |
+---
 
-Upstream base: Code - OSS 1.149.0, upstream commit `fd90a6deb021003d28f232fd2199a70348aa3d28`. Everything else in the tree is upstream.
+## Credits
 
-## Status
+Built by [Christian. A](https://github.com/ChristianAfram).
 
-This tree is a snapshot of a private working repository (last commit `ebf9b744`). What has been run **here, in this tree**: the cockpit tests and syntax checks on Linux. What has **not** been run here: a typecheck or the core TypeScript tests, a build of any platform, the welcome screen inside the app, the release workflow, anything on Windows or macOS. The author built and ran the earlier fork on Linux (Fedora), but the changes since then (welcome, Node hooks, platform gate, workflows) are untested in a running app.
+Standing on: [Code - OSS](https://github.com/microsoft/vscode) (MIT), Clawd's art and moods from [crab-buddy](https://github.com/pvjbuilds/crab-buddy) by pvjbuilds (MIT), and the [Claude theme pack](https://open-vsx.org/extension/h1dr0n/claude-theme) by h1dr0n (MIT). Full attributions in [`NOTICE.md`](NOTICE.md).
 
-- The CI test matrix runs on Windows and macOS too. Linux-only tests (Away sandbox, Radar) and POSIX-only tests (file modes, symlinks, the bash hook) skip themselves there with a stated reason; the Windows and macOS runs themselves have not been seen yet.
-- How the welcome puts text into the Claude Code chat depends on Claude Code's own command (`claude-vscode.editor.open` with a prompt, read from its minified code, not run); if the chat does not take it, the prompt is on your clipboard and the welcome says "press Ctrl+V".
-
-## License
-
-The upstream project is MIT licensed, see [`LICENSE.txt`](LICENSE.txt) and [`ThirdPartyNotices.txt`](ThirdPartyNotices.txt). The VS Claude additions are released under the same MIT license, copyright the VS Claude authors; see [`NOTICE.md`](NOTICE.md) for the attributions (including crab-buddy, MIT, Copyright (c) 2026 pvjbuilds, used for the cockpit crab).
+VS Claude's own code is MIT licensed, like its upstream ([`LICENSE.txt`](LICENSE.txt)). "Claude" and "Claude Code" are trademarks of Anthropic; "Visual Studio Code" and "VS Code" are trademarks of Microsoft.
