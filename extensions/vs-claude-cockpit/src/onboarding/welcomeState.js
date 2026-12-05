@@ -2,15 +2,16 @@
 // Pure logic of the first-run welcome ("Set up VS Claude"): no vscode, no fs writes. The vscode layer is ./register.js.
 //   shouldAutoShow(state)  -> true only while the owner has neither finished nor skipped the setup
 //   reduce(state, action)  -> the next stored state (the only thing kept in globalState)
-//   buildModel(input)      -> what the page draws: four steps with a status each
+//   buildModel(input)      -> what the page draws: five steps with a status each
 //   buildSetupPrompt(opts) -> the text that is put into the Claude Code chat to build the owner's own ~/.claude brain
 const path = require('path');
 
 const STATE_KEY = 'vsClaude.welcome';
-const STEP_IDS = ['claudeCode', 'signIn', 'profile', 'brain'];
+const STEP_IDS = ['claudeCode', 'signIn', 'profile', 'theme', 'brain'];
+const { selectedTheme, THEMES } = require('./themes');
 const MAX_NAME = 40;
 
-function initialState() { return { v: 1, done: false, skipped: false, signedIn: false, step: 0 }; }
+function initialState() { return { v: 1, done: false, skipped: false, signedIn: false, themePicked: false, step: 0 }; }
 
 /** Accepts whatever globalState returns (undefined, old shape, garbage) and gives back a valid state. */
 function normalizeState(raw) {
@@ -19,6 +20,7 @@ function normalizeState(raw) {
 	s.done = raw.done === true;
 	s.skipped = raw.skipped === true;
 	s.signedIn = raw.signedIn === true;
+	s.themePicked = raw.themePicked === true;
 	s.step = Number.isInteger(raw.step) && raw.step >= 0 && raw.step < STEP_IDS.length ? raw.step : 0;
 	return s;
 }
@@ -26,7 +28,7 @@ function normalizeState(raw) {
 /** The welcome opens by itself only until it was finished or skipped once. It never comes back after that. */
 function shouldAutoShow(raw) { const s = normalizeState(raw); return !s.done && !s.skipped; }
 
-/** Actions: next, back, goto {step}, signedIn {value}, done, skip. Unknown actions change nothing. */
+/** Actions: next, back, goto {step}, signedIn {value}, themePicked, done, skip. Unknown actions change nothing. */
 function reduce(raw, action) {
 	const s = normalizeState(raw);
 	const last = STEP_IDS.length - 1;
@@ -35,6 +37,7 @@ function reduce(raw, action) {
 		case 'back': s.step = Math.max(0, s.step - 1); break;
 		case 'goto': if (Number.isInteger(action.step) && action.step >= 0 && action.step <= last) { s.step = action.step; } break;
 		case 'signedIn': s.signedIn = action.value !== false; break;
+		case 'themePicked': s.themePicked = true; break;
 		case 'done': s.done = true; s.step = last; break;
 		case 'skip': s.skipped = true; break;
 	}
@@ -59,16 +62,17 @@ function cleanInstall(raw, installed) {
 }
 
 /** status per step: done | current | todo. The profile step is done when a name or a notes folder is set. */
-function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesOk, install }) {
+function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesOk, install, theme, themeInstall, themePackInstalled }) {
 	const s = normalizeState(state);
 	const done = {
 		claudeCode: claudeCodeInstalled === true,
 		signIn: claudeCodeInstalled === true && s.signedIn,
 		profile: !!(cleanName(userName) || cleanFolder(notesDir)),
+		theme: s.themePicked,
 		brain: s.done,
 	};
 	const steps = STEP_IDS.map((id, i) => ({ id, status: done[id] ? 'done' : i === s.step ? 'current' : 'todo' }));
-	return { step: s.step, steps, claudeCodeInstalled: claudeCodeInstalled === true, signedIn: s.signedIn, userName: cleanName(userName), notesDir: cleanFolder(notesDir), templatesOk: templatesOk !== false, finished: s.done, install: cleanInstall(install, claudeCodeInstalled === true) };
+	return { step: s.step, steps, claudeCodeInstalled: claudeCodeInstalled === true, signedIn: s.signedIn, userName: cleanName(userName), notesDir: cleanFolder(notesDir), templatesOk: templatesOk !== false, finished: s.done, install: cleanInstall(install, claudeCodeInstalled === true), theme: selectedTheme(theme), themePicked: s.themePicked, themes: THEMES, themePackInstalled: themePackInstalled === true, themeInstall: cleanInstall(themeInstall, themePackInstalled === true) };
 }
 
 /**

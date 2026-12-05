@@ -314,6 +314,7 @@
       "chat.commandCenter.enabled": false,
       "claudeCode.preferredLocation": "sidebar",
       "workbench.startupEditor": "none",
+      "workbench.colorTheme": "Claude Classic Dark",
       "workbench.secondarySideBar.defaultVisibility": "visible"
     }
   }

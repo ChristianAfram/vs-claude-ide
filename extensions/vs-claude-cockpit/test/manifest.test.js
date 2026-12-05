@@ -30,7 +30,7 @@ test('every menu command is declared and every command is implemented', () => {
 test('configuration and defaults per contract', () => {
 	assert.deepStrictEqual(Object.keys(pkg.contributes.configuration.properties).sort(), ['vsClaude.away.enabled', 'vsClaude.claudeDir', 'vsClaude.graphPath', 'vsClaude.live.enabled', 'vsClaude.live.speed', 'vsClaude.sounds', 'vsClaude.usage.poll', 'vsClaude.userName', 'vsClaude.vaultPath']);
 	assert.deepStrictEqual(pkg.contributes.configurationDefaults, {
-		'chat.disableAIFeatures': true, 'chat.commandCenter.enabled': false, 'claudeCode.preferredLocation': 'sidebar', 'workbench.startupEditor': 'none', 'workbench.secondarySideBar.defaultVisibility': 'visible',
+		'chat.disableAIFeatures': true, 'chat.commandCenter.enabled': false, 'claudeCode.preferredLocation': 'sidebar', 'workbench.startupEditor': 'none', 'workbench.colorTheme': 'Claude Classic Dark', 'workbench.secondarySideBar.defaultVisibility': 'visible',
 	});
 });
 

@@ -232,7 +232,11 @@ function activate(context) {
 		wrap: require('./data/hostCaps').memoryScope(2),
 	});
 	registerBrain(context, vscode, { claudeDir, vaultPath: () => vaultDir(), tabIcon: tab });
-	registerWelcome(context, vscode, { claudeDir: () => claudeDir(), tabIcon: tab, onSettings: () => { homePanel.update(); tasksPanel.update(); } });
+	// First run: the welcome is the front editor; Home stays closed until the welcome is finished or skipped, then it opens (when nothing else is open).
+	const welcome = registerWelcome(context, vscode, {
+		claudeDir: () => claudeDir(), tabIcon: tab, onSettings: () => { homePanel.update(); tasksPanel.update(); },
+		onClosed: () => { if (!welcome.pending() && vscode.window.tabGroups.all.every(g => g.tabs.length === 0)) { homePanel.show(); } },
+	});
 	const refreshAll = () => { brain.refresh(); work.refresh(); sessions.refresh(); refreshUsage(); skillsPanel.update(); tasksPanel.update(); sessionsPanel.update(); memoryPanel.update(); knowledge.update(); usageScreen.update(); focus.update(); awayScreen.update(); };
 
 	// Content for the read-only session summary tab.
@@ -274,7 +278,7 @@ function activate(context) {
 	reg2('vsClaude.openSessions', viaCore('vsClaude.core.openSessions', () => sessionsPanel.show()));
 	reg2('vsClaude.openMemory', viaCore('vsClaude.core.openMemory', () => memoryPanel.show()));
 	// Open Home on start, but only when no other editor is open (give restored editors a moment to appear).
-	setTimeout(() => { if (vscode.window.tabGroups.all.every(g => g.tabs.length === 0)) { homePanel.show(); } }, 1500);
+	setTimeout(() => { if (!welcome.pending() && vscode.window.tabGroups.all.every(g => g.tabs.length === 0)) { homePanel.show(); } }, 1500);
 
 	// Watchers (debounced) and the 60 s tick.
 	const subs = context.subscriptions;

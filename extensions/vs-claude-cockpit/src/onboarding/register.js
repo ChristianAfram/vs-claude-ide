@@ -1,17 +1,21 @@
 'use strict';
 // Registers the welcome: command vsClaude.setup (also the Home button), one webview tab, shown by itself on the first launch
 // until the owner finished or skipped it (flag in globalState, never in a file). Called as register(context, vscode, deps).
-//   deps = { tabIcon?, claudeDir: () => string, onSettings?: () => void }
-// How the setup prompt reaches the chat: the Claude Code command `claude-vscode.editor.open` takes (sessionId, initialPrompt) and
+//   deps = { tabIcon?, claudeDir: () => string, onSettings?: () => void, onClosed?: (finished: boolean) => void }
+// register() returns { show, pending } : pending() is true while the first-run welcome has not been finished or skipped (Home waits for it).
 // Claude Code is NOT bundled: on first run the welcome installs it from Open VSX (the gallery in product.json) with the workbench command
-// `workbench.extensions.installExtension`, once per window automatically, and again on the page's button.
-// pre-fills the input. The prompt is also copied to the clipboard every time, so when the chat does not take it the page says "Ctrl+V".
+// `workbench.extensions.installExtension`, once per window automatically, and again on the page's button; then the Claude theme pack the
+// same way (one install after the other). Both publishers are in product.json trustedExtensionPublishers, so no trust dialog appears.
+// How the setup prompt reaches the chat: the Claude Code command `claude-vscode.sidebar.open` takes { prompt } and fills the input of the
+// chat in the side panel (it never opens a second chat tab in the editor area). The prompt is also copied to the clipboard every time,
+// so when the chat does not take it the page says "Ctrl+V".
 const fs = require('fs');
 const path = require('path');
 const { makeNonce } = require('../home/homeHtml');
 const { renderWelcomeHtml } = require('./welcomeHtml');
 const W = require('./welcomeState');
 const { createInstaller } = require('./installClaudeCode');
+const T = require('./themes');
 
 const CLAUDE_CODE_ID = 'anthropic.claude-code';
 const SHOW_DELAY_MS = 1500;
@@ -25,17 +29,33 @@ function register(context, vscode, deps = {}) {
 	const setState = s => context.globalState.update(W.STATE_KEY, s);
 	const installed = () => !!vscode.extensions.getExtension(CLAUDE_CODE_ID);
 	let autoTried = false;
-	const installer = createInstaller({ id: CLAUDE_CODE_ID, execute: (cmd, id) => vscode.commands.executeCommand(cmd, id), isInstalled: installed, onChange: () => post() });
+	const execute = (cmd, id) => vscode.commands.executeCommand(cmd, id);
+	const installer = createInstaller({ id: CLAUDE_CODE_ID, execute, isInstalled: installed, onChange: () => post() });
+	const themeInstalled = () => !!vscode.extensions.getExtension(T.THEME_PACK_ID);
+	const themeInstaller = createInstaller({ id: T.THEME_PACK_ID, label: 'the Claude themes', execute, isInstalled: themeInstalled, onChange: () => post() });
+	// One install at a time: every start joins the chain, so a second click or a second window event never starts a parallel download.
+	let chain = Promise.resolve();
+	const queue = (title, inst) => {
+		const job = chain.then(() => Promise.resolve(vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, () => inst.start())).catch(() => { /* the page shows the failure */ }));
+		chain = job;
+		return job;
+	};
 	// Install now, with a progress notification as well as the page's own bar. `auto` runs at most once per window.
 	function installClaudeCode(auto) {
 		if (installed() || (auto && autoTried)) { return Promise.resolve(); }
 		if (auto) { autoTried = true; }
-		return Promise.resolve(vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Installing Claude Code from Open VSX' }, () => installer.start())).catch(() => { /* the page shows the failure */ });
+		return queue('Installing Claude Code from Open VSX', installer);
+	}
+	let themesTried = false;
+	function installThemes(auto) {
+		if (themeInstalled() || (auto && themesTried)) { return Promise.resolve(); }
+		if (auto) { themesTried = true; }
+		return queue('Installing the Claude themes from Open VSX', themeInstaller);
 	}
 	if (vscode.extensions.onDidChange) { context.subscriptions.push(vscode.extensions.onDidChange(() => post())); }
 
 	function model() {
-		return W.buildModel({ state: getState(), claudeCodeInstalled: installed(), userName: cfg().get('userName', ''), notesDir: cfg().get('vaultPath', ''), templatesOk: fs.existsSync(path.join(templatesDir, 'CLAUDE.md')), install: installer.state() });
+		return W.buildModel({ state: getState(), claudeCodeInstalled: installed(), userName: cfg().get('userName', ''), notesDir: cfg().get('vaultPath', ''), templatesOk: fs.existsSync(path.join(templatesDir, 'CLAUDE.md')), install: installer.state(), theme: vscode.workspace.getConfiguration('workbench').get('colorTheme', ''), themeInstall: themeInstaller.state(), themePackInstalled: themeInstalled() });
 	}
 	const post = () => { if (panel) { panel.webview.postMessage({ type: 'model', model: model() }); } };
 	async function apply(action) { await setState(W.reduce(getState(), action)); post(); }
@@ -53,7 +73,7 @@ function register(context, vscode, deps = {}) {
 		await vscode.env.clipboard.writeText(prompt);
 		if (!installed()) { return 'failed'; }
 		try {
-			await vscode.commands.executeCommand('claude-vscode.editor.open', undefined, prompt);
+			await vscode.commands.executeCommand('claude-vscode.sidebar.open', { prompt });
 			return 'prefilled';
 		} catch { /* the command may not take a prompt in this version: open the chat and use the clipboard */ }
 		try { await vscode.commands.executeCommand('claude-vscode.sidebar.open'); return 'clipboard'; } catch { return 'failed'; }
@@ -63,9 +83,17 @@ function register(context, vscode, deps = {}) {
 		if (!m || typeof m !== 'object') { return; }
 		try {
 			switch (m.type) {
-				case 'ready': post(); installClaudeCode(true); break;
+				case 'ready': post(); installClaudeCode(true).then(() => installThemes(true)); break;
 				case 'recheck': post(); break;
 				case 'install': installClaudeCode(false); break;
+				case 'installThemes': installThemes(false); break;
+				case 'pickTheme': {
+					const label = T.themeLabel(m.label);
+					if (!label) { break; }
+					await vscode.workspace.getConfiguration('workbench').update('colorTheme', label, vscode.ConfigurationTarget.Global);
+					await apply({ type: 'themePicked' });
+					break;
+				}
 				case 'openExtensions': await vscode.commands.executeCommand('workbench.extensions.search', '@id:anthropic.claude-code'); break;
 				case 'openVsx': await vscode.env.openExternal(vscode.Uri.parse(OPEN_VSX_PAGE)); break;
 				case 'openClaude':
@@ -101,7 +129,7 @@ function register(context, vscode, deps = {}) {
 		if (deps.tabIcon) { panel.iconPath = deps.tabIcon('home'); }
 		panel.webview.html = renderWelcomeHtml({ nonce: makeNonce(), cspSource: panel.webview.cspSource, motion: cfg().get('motion', 'rich') });
 		panel.webview.onDidReceiveMessage(onMessage, undefined, context.subscriptions);
-		panel.onDidDispose(() => { panel = undefined; }, undefined, context.subscriptions);
+		panel.onDidDispose(() => { panel = undefined; if (deps.onClosed) { deps.onClosed(!W.shouldAutoShow(context.globalState.get(W.STATE_KEY))); } }, undefined, context.subscriptions);
 	}
 
 	context.subscriptions.push(vscode.commands.registerCommand('vsClaude.setup', show));
@@ -109,7 +137,7 @@ function register(context, vscode, deps = {}) {
 		const t = setTimeout(() => { if (W.shouldAutoShow(context.globalState.get(W.STATE_KEY))) { show(); } }, SHOW_DELAY_MS);
 		context.subscriptions.push({ dispose: () => clearTimeout(t) });
 	}
-	return { show };
+	return { show, pending: () => W.shouldAutoShow(context.globalState.get(W.STATE_KEY)) };
 }
 
 module.exports = { register, CLAUDE_CODE_ID };

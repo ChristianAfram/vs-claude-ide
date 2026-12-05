@@ -1,6 +1,6 @@
 'use strict';
-// The welcome page: Clawd (the crab) walks the owner through four short steps. Pure markup and page script, no vscode.
-// Messages from the page: ready, recheck, install, openExtensions, openVsx, openClaude, signedIn {value}, saveProfile {name, notes}, pickFolder, goto {step}, next, back, sendPrompt, copyPrompt, getPrompt, finish, skip.
+// The welcome page: Clawd (the crab) walks the owner through five short steps. Pure markup and page script, no vscode.
+// Messages from the page: ready, recheck, install, openExtensions, openVsx, openClaude, signedIn {value}, saveProfile {name, notes}, pickFolder, pickTheme {label}, installThemes, goto {step}, next, back, sendPrompt, copyPrompt, getPrompt, finish, skip.
 // Messages to the page: model {model}, folder {path}, promptResult {mode: 'prefilled' | 'clipboard' | 'failed'}, promptCopied {ok}, promptText {text}.
 const { renderShell } = require('../ui/glassStyles');
 
@@ -36,11 +36,20 @@ const CSS = `
 .wel .promptbox summary:hover { color: var(--text); }
 .wel .promptbox .peek { margin-top: 8px; max-height: 220px; user-select: text; }
 .wel .btn:focus-visible, .wel .promptbox summary:focus-visible, .wel .peek:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wel .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.wel .sw { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--text); cursor: pointer; text-align: left; font: inherit; font-size: 12px; }
+.wel .sw:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.wel .sw[aria-checked=true] { border-color: var(--accent); }
+.wel .sw .chip { display: flex; flex-direction: column; justify-content: space-between; height: 54px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+.wel .sw .chip i { display: block; height: 4px; width: 55%; border-radius: 2px; opacity: .85; }
+.wel .sw .chip b { display: block; height: 14px; width: 38%; border-radius: 4px; }
+.wel .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wel .sublabel { font-size: 12px; color: var(--dim); margin: 2px 0 -6px; }
 .wel .peek { max-height: 120px; overflow: auto; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; white-space: pre-wrap; color: var(--dim); }`;
 
 const JS = `(function () {
   var api = acquireVsCodeApi(); var root = document.getElementById('root');
-  var TITLES = ['Claude Code', 'Sign in', 'About you', 'Your Claude brain'];
+  var TITLES = ['Claude Code', 'Sign in', 'About you', 'Theme', 'Your Claude brain'];
   var m = null, pet = null, bubble = null, saying = '', result = null, promptText = null, copyBtn = null, copyTimer = null, peekEl = null;
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined) { e.textContent = text; } return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) { if (arguments[i]) { p.appendChild(arguments[i]); } } return p; }
@@ -91,8 +100,27 @@ const JS = `(function () {
     p._folder = function (v) { f.value = v; };
     say('What do I call you? You can skip this.', 'wave');
   }
+  function swatch(t, on) {
+    var b = h('button', 'sw'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('aria-label', t.label); b.title = t.label; b.dataset.label = t.label;
+    var chip = h('span', 'chip'); chip.style.background = t.bg; chip.style.color = t.fg;
+    var l1 = h('i'); l1.style.background = t.fg; var l2 = h('b'); l2.style.background = t.accent; add(chip, l1, l2);
+    add(b, chip, h('span', '', t.name)); b.addEventListener('click', function () { send('pickTheme', { label: t.label }); }); return b;
+  }
   function step3(p) {
-    add(p, h('h1', '', 'Step 4: Set up my Claude brain'));
+    add(p, h('h1', '', 'Step 4: Pick a theme'));
+    add(p, h('p', '', 'The Claude themes come with VS Claude. Click one to try it, change it any time in the Command Palette (Preferences: Color Theme).'));
+    var ti = m.themeInstall || { status: 'idle', message: '' };
+    if (!m.themePackInstalled) {
+      if (ti.status === 'installing') { var bar = h('div', 'bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Installing the Claude themes'); add(bar, h('span')); add(p, h('p', 'warn', 'Installing the Claude themes from Open VSX...'), bar); }
+      else { add(p, h('p', 'warn', ti.status === 'failed' ? 'The themes could not be installed yet. ' + (ti.message || '') : 'The themes are not installed yet.'), btn('Install the themes', '', function () { send('installThemes'); })); }
+    }
+    var grid = h('div', 'swatches'); grid.setAttribute('role', 'radiogroup'); grid.setAttribute('aria-label', 'Claude theme');
+    m.themes.forEach(function (t) { add(grid, swatch(t, t.label === m.theme)); }); add(p, grid);
+    add(p, h('div', 'sublabel', 'Selected: ' + m.theme + (m.themePicked ? '' : ' (default)')));
+    say(m.themePicked ? 'Looks good on you.' : 'Pick the look you like. Classic Dark is the default.', m.themePicked ? 'dance' : 'ask');
+  }
+  function step4(p) {
+    add(p, h('h1', '', 'Step 5: Set up my Claude brain'));
     add(p, h('p', '', 'This puts a ready prompt into the Claude Code chat. Claude asks you a few multiple-choice questions, then creates your own CLAUDE.md, SOUL.md, MEMORY.md and the knowledge, skills and agents folders in your Claude folder. It never overwrites what exists without asking, and it keeps the folder in a local git history.'));
     if (!m.templatesOk) { add(p, h('p', 'warn', 'The templates folder was not found in this install. Reinstall VS Claude.')); }
     if (result === 'prefilled') { add(p, h('p', 'ok', 'The prompt is in the chat. Read it and press Enter.')); say('The prompt is in the chat. Press Enter and answer a few questions.', 'dance'); }
@@ -108,7 +136,7 @@ const JS = `(function () {
     add(det, sum, peekEl); add(p, det);
     if (result) { add(p, btn('All done', '', function () { send('finish'); })); }
   }
-  var BUILD = [step0, step1, step2, step3];
+  var BUILD = [step0, step1, step2, step3, step4];
 
   function render() {
     root.textContent = '';
@@ -121,7 +149,7 @@ const JS = `(function () {
     var nav = h('div', 'nav'), l = h('div', 'l'), r = h('div', 'r');
     add(l, link('Skip, do not show again', function () { send('skip'); }));
     if (m.step > 0) { add(r, btn('Back', '', function () { if (p._save) { p._save(); } send('back'); })); }
-    if (m.step < 3) { add(r, btn('Next', 'primary', function () { if (p._save) { p._save(); } send('next'); })); }
+    if (m.step < 4) { add(r, btn('Next', 'primary', function () { if (p._save) { p._save(); } send('next'); })); }
     add(nav, l, r); add(p, nav);
     add(box, top, dots, p); wel.appendChild(box); root.appendChild(wel);
     wel._p = p; root._p = p;
