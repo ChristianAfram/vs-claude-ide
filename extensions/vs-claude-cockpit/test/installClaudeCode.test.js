@@ -8,7 +8,7 @@ const W = require('../src/onboarding/welcomeState');
 const { renderWelcomeHtml, JS } = require('../src/onboarding/welcomeHtml');
 
 const ID = 'anthropic.claude-code';
-const fast = { sleep: async () => { /* no real waiting */ }, waitVisibleMs: 1000 };
+const fast = { sleep: async () => { /* no real waiting */ }, waitVisibleMs: 1000, retryDelayMs: 0 };
 
 test('installs from the gallery by id, reports installing then installed, and the extension must be visible afterwards', async () => {
 	let visible = false; const calls = []; const seen = [];
@@ -31,11 +31,34 @@ test('already installed at the start: nothing is run', async () => {
 
 test('a failing install is shown as failed with a clean one-line reason, and can be retried', async () => {
 	let n = 0, visible = false;
-	const inst = createInstaller({ id: ID, execute: async () => { if (++n === 1) { throw new Error('Unable to find\n<extension> `x`'); } visible = true; }, isInstalled: () => visible, ...fast });
+	const inst = createInstaller({ id: ID, execute: async () => { if (++n <= 2) { throw new Error('Unable to find\n<extension> `x`'); } visible = true; }, isInstalled: () => visible, ...fast });
 	await inst.start();
+	assert.strictEqual(n, 2, 'one automatic retry, not more');
 	assert.deepStrictEqual(inst.state(), { status: 'failed', message: 'Unable to find extension x' });
 	await inst.start();
 	assert.strictEqual(inst.state().status, 'installed');
+});
+
+test('a one-off error ("Cannot read the extension from ...") is retried once and then succeeds', async () => {
+	let n = 0, visible = false;
+	const inst = createInstaller({ id: ID, execute: async () => { if (++n === 1) { throw new Error('Cannot read the extension from /x/y'); } visible = true; }, isInstalled: () => visible, ...fast });
+	await inst.start();
+	assert.strictEqual(n, 2);
+	assert.strictEqual(inst.state().status, 'installed');
+});
+
+test('when the first try failed but the extension landed anyway, no second install is started', async () => {
+	let n = 0, visible = false;
+	const inst = createInstaller({ id: ID, execute: async () => { n++; visible = true; throw new Error('late error'); }, isInstalled: () => visible, ...fast });
+	await inst.start();
+	assert.strictEqual(n, 1);
+	assert.strictEqual(inst.state().status, 'installed');
+});
+
+test('another label names the other extension in the messages', async () => {
+	const inst = createInstaller({ id: 'h1dr0n.claude-theme', label: 'the Claude themes', execute: async () => { /* ok */ }, isInstalled: () => false, ...fast });
+	await inst.start();
+	assert.match(inst.state().message, /the Claude themes is not visible yet/);
 });
 
 test('two starts at once run one install; a command that returns but never shows the extension fails with the reload hint', async () => {
@@ -50,9 +73,11 @@ test('two starts at once run one install; a command that returns but never shows
 	assert.match(inst.state().message, /Reload the window/);
 });
 
-test('a hanging download times out', async () => {
-	const inst = createInstaller({ id: ID, execute: () => new Promise(() => { /* never */ }), isInstalled: () => false, installTimeoutMs: 20, ...fast });
+test('a hanging download times out (once, no retry) and leaves nothing pending', { timeout: 5000 }, async () => {
+	let n = 0;
+	const inst = createInstaller({ id: ID, execute: () => { n++; return new Promise(() => { /* never */ }); }, isInstalled: () => false, installTimeoutMs: 20, ...fast });
 	await inst.start();
+	assert.strictEqual(n, 1);
 	assert.strictEqual(inst.state().status, 'failed'); assert.match(inst.state().message, /longer than 3 minutes/);
 });
 
