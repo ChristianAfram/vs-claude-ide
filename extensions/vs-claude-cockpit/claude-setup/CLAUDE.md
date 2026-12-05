@@ -14,5 +14,6 @@
 | `~/.claude/agents/builder.md` | Subagent: builds one scoped part against a contract, with tests | Implementation work |
 | `~/.claude/agents/reviewer.md` | Subagent: strict read-only review | Before shipping risky or agent-written code |
 | `~/.claude/agents/researcher.md` | Subagent: sourced research, no project edits | Lookups and reference writing |
+| `~/.claude/hooks/guard.js` | Hook script: asks before deletion commands, denies an unanchored `pkill -f` | Only when changing it |
 | `~/.claude/hooks/lesson-reminder.js` | Hook script: hourly reminder to save lessons, and a note before compaction | Only when changing it |
 {{rows for the first knowledge file and anything else created}}

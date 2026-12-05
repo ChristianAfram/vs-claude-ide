@@ -13,7 +13,7 @@ Written {{date}}.
 ## Claude Code setup
 
 - Claude folder: `{{claudeDir}}`. Local git history, no remote.
-- Hooks in `hooks/`: `lesson-reminder.js` (hourly "save your lessons" reminder and a note before compaction). Wired in `settings.json` ({{wired yes or no, date}}).
+- Hooks in `hooks/`: `guard.js` (PreToolUse on Bash: asks before deletion commands, denies an unanchored `pkill -f`; opt-in) and `lesson-reminder.js` (hourly "save your lessons" reminder and a note before compaction). Wired in `settings.json` ({{wired yes or no, date}}).
 - Settings that were changed on purpose, and why: {{list or none}}
 
 ## Safety

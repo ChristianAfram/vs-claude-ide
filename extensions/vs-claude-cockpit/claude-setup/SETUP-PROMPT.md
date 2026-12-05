@@ -28,16 +28,16 @@ THE SKELETON (each file is made from its template: fill every placeholder from m
 - knowledge/: delegation-log.md, subagent-models.md, machine-and-setup.md, plus one first topic file if I pick one
 - skills/system-review/ (SKILL.md and scripts/check.js): audits the whole setup
 - agents/: builder.md, reviewer.md, researcher.md
-- hooks/lesson-reminder.js: reminder to save lessons (wired in the hooks step)
+- hooks/: lesson-reminder.js (reminder to save lessons) and guard.js (safety guard for dangerous commands); both are wired in the hooks step
 - .gitignore from gitignore.template: an allow-list, so settings, credentials and session logs never enter the history
 
 RULES FOR BOTH MODES
 - Never delete anything. Never overwrite: an existing file changes only by an addition I approved for that file, and a conflicting version is written beside it as <name>.new.
-- Write only what I tell you or what you verified. Date every memory entry with today's date and a source tag. No secrets in any file. Ask before storing health, money or private details about other people.
+- Write only what I tell you or what you verified. Date every memory entry with a source tag and today's date. Get the date by running the date command (or  node -e "console.log(new Date().toISOString().slice(0,10))" ), never guess it. No secrets in any file. Ask before storing health, money or private details about other people.
 - Ask every question with the AskUserQuestion tool: multiple choice, your recommended option first, 2 to 4 questions per round, at most 3 or 4 rounds. Skip what I already told you or what the files already say.
 
 FRESH MODE
-1. Interview me in rounds. Cover: who I am and what I work on; how you should talk to me (length, tone, language); autonomy (what you may decide alone and what you must always ask first); hard never-rules (never delete without asking is already in, ask what else); how to use subagents and models (you plan and check, builder, reviewer and researcher do the work; which tier for which job); one first knowledge topic worth a file.
+1. Interview me in rounds. Cover: who I am and what I work on; how you should talk to me (length, tone, language); autonomy (what you may decide alone and what you must always ask first); hard never-rules (never delete without asking and the "session is done" wrap-up are already in SOUL.md; ask what else); how to use subagents and models (you plan and check, builder, reviewer and researcher do the work; which tier for which job); one first knowledge topic worth a file.
 2. Show the list of files you will create, one line each, and ask me to confirm.
 3. After my yes, create them in the folder (parent folders as needed).
 4. Run git init in the folder if it is not a repository, git add only the files you created, commit with the message "Set up Claude brain". Never add a remote and never push.
@@ -48,14 +48,14 @@ EXISTING MODE
 2. Map it onto the skeleton. A rule that sits in a different file still counts as present: say where it is. Show a gap list: every skeleton item as present, partly there or missing, with a one-line proposal. Do not reformat, move or rename anything.
 3. Interview me only about what is missing.
 4. Go file by file. Missing file: show it, create it after my yes. File with gaps: show the exact lines you would add and ask: add, write <name>.new beside it, or skip. A long CLAUDE.md of rules stays as it is: propose adding the imports and the index table at the end, or put them in CLAUDE.md.new.
-5. Git: if the folder is a repository, offer one commit of only the files you touched; if not, ask before git init. Never add a remote and never push. Then run the check script as in fresh mode.
+5. Git: if the folder is a repository, offer one commit of only the files you touched; if not, ask before git init. Never add a remote and never push. Then, only if skills/system-review exists, run its check script as in fresh mode; if it does not, offer to add it.
 
 THE HOOKS (both modes, after the files)
-Offer to wire: (a) the lesson hook: copy hooks/lesson-reminder.js from the templates into the folder's hooks/ if it is not there, and use the hooks block of hooks/settings-snippet.json with {{claudeDir}} replaced by the absolute path of the folder. Mention once that VS Claude (github.com/ChristianAfram/vs-claude-ide) can also show usage and live typing, and leave it there.
+Offer each of these as a separate yes or no (ask with AskUserQuestion, recommended yes). Copy hooks/lesson-reminder.js and hooks/guard.js from the templates into the folder's hooks/ if they are not there, and use the matching blocks of hooks/settings-snippet.json with {{claudeDir}} replaced by the absolute path of the folder. (a) The lesson hook (UserPromptSubmit and PreCompact). (b) The safety guard (PreToolUse on Bash): it asks before deletion commands (rm -rf, git reset --hard, git clean, branch -D, uninstalling packages) and denies an unanchored pkill -f. Mention once that VS Claude (github.com/ChristianAfram/vs-claude-ide) can also show usage and live typing, and leave it there.
 Merge into the folder's settings.json: keep everything already there, append to hook lists that exist, show me the merged result first, write only after my yes.
 
 THE END (both modes)
-Say in a few lines what you made or changed. Then ask what to teach you next, with 2 or 3 options tailored to what I told you: my first real skill from a job I repeat; a safety hook that blocks dangerous commands; a knowledge file for a second topic; the habit of saying "session is done" so you save what you learned and commit.
+Say in a few lines what you made or changed. Then ask what to teach you next, with 2 or 3 options tailored to what I told you: my first real skill from a job I repeat; a knowledge file for a second topic; a rule or a skill for the project I am working on now.
 
 You will need permission to write in the folder: I will say yes.
 ```

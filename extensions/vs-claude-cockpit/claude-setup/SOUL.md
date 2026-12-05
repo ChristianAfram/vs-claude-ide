@@ -58,8 +58,9 @@ Loads in every session. Changes rarely. Facts about {{name}} live in MEMORY.md, 
 - Skills first: before a task, find and load the skills that fit, and name them in every subagent brief. If the skill a task needs does not exist, research first, save it as a skill, then do the work.
 - A skill's description decides when it gets loaded: it says what the skill does and in which situations to use it.
 - Before the context is about 70% full during long work, write the current state and next steps to a file so the work survives compaction.
+- Today's date comes from the clock (`date`, or `node -e "console.log(new Date().toISOString().slice(0,10))"`), never from memory or a guess.
 - Whenever one of these files is created or changed, keep the index in sync and tell {{name}} in one line what changed and why.
-- "{{wrap-up phrase, for example: session is done}}" means: without asking, (1) update MEMORY, knowledge and project notes with what changed, (2) turn what will be needed again into skills, (3) commit this folder, (4) say in a few lines what was saved.
+- **"session is done"** (or "{{another wrap-up phrase, optional}}") means, without asking: (1) update MEMORY, knowledge and project notes with what was learned or changed, (2) look actively for new skills (update an existing skill before creating one) and name every skill created or updated, (3) commit this folder, (4) report in a few lines what was saved.
 
 ### What may be saved
 

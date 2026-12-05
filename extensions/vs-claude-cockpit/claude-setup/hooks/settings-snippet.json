@@ -1,11 +1,36 @@
 {
-  "_comment": "Merge the hooks block into settings.json; never replace the file. Replace {{claudeDir}} with the full path of the Claude folder (forward slashes work on every system). Delete this _comment line when merging.",
+  "_comment": "Merge the hooks block into settings.json; never replace the file. Replace {{claudeDir}} with the full path of the Claude folder (forward slashes work on every system). The PreToolUse block is the optional safety guard. Delete this _comment line when merging.",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{{claudeDir}}/hooks/guard.js\""
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
-      { "hooks": [ { "type": "command", "command": "node \"{{claudeDir}}/hooks/lesson-reminder.js\" prompt" } ] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{{claudeDir}}/hooks/lesson-reminder.js\" prompt"
+          }
+        ]
+      }
     ],
     "PreCompact": [
-      { "hooks": [ { "type": "command", "command": "node \"{{claudeDir}}/hooks/lesson-reminder.js\" compact" } ] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{{claudeDir}}/hooks/lesson-reminder.js\" compact"
+          }
+        ]
+      }
     ]
   }
 }
