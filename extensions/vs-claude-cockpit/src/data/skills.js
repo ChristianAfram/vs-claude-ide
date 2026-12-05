@@ -56,7 +56,7 @@ function listSkillFiles(claudeDir) {
 			name: e.name,
 			path: file,
 			folder: path.join(dir, e.name),
-			topic: topicFor(e.name),
+			topic: topicFor(e.name, description),
 			description,
 			purpose: purpose || description,
 			short: shortPurpose(purpose || description),

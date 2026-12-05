@@ -61,7 +61,7 @@ test('Away stays locked by default: the Home tile does not read jobs and the loc
 	const m = buildHome({ claudeDir: path.join(tmp(), '.claude'), vaultDir: tmp() });
 	assert.strictEqual(m.tools.away.locked, true);
 	const { renderLockedHtml } = require('../src/ui/lockedScreen');
-	assert.ok(renderLockedHtml({ nonce: 'n' }).includes('Away opens after its safety review'));
+	assert.ok(renderLockedHtml({ nonce: 'n' }).includes('Away is off'));
 	assert.strictEqual(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).contributes.configuration.properties['vsClaude.away.enabled'].default, false);
 	assert.ok(!buildHome({ claudeDir: path.join(tmp(), '.claude'), vaultDir: tmp(), awayEnabled: true, awaySupportFn: () => ({ supported: true, reason: '' }) }).tools.away.locked);
 });

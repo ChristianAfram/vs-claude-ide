@@ -58,7 +58,7 @@ function buildTools({ claudeDir, vaultDir, now, awayEnabled = false, awaySupport
 		out.focus = { state: m.state, text: m.task ? m.task.text : m.suggestion ? m.suggestion.text : '', remaining: m.remaining || 0 };
 	} catch { /* the card says there is nothing to show */ }
 	const sup = (awaySupportFn || require('./awaySupport').awaySupport)();
-	if (!sup.supported) { out.away = { locked: true, unsupported: true, review: 0, running: 0, queued: 0 }; }
+	if (!sup.supported) { out.away = { locked: true, unsupported: true, needsBwrap: /bwrap was not found/.test(sup.reason || ''), review: 0, running: 0, queued: 0 }; }
 	else if (!awayEnabled) { out.away = { locked: true, review: 0, running: 0, queued: 0 }; }
 	else try {
 		const jobs = away.readJobs(home);

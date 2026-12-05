@@ -323,7 +323,7 @@ const JS = MOTION_JS + `
     add(f, h('div', 'main', t.focus.text || (t.focus.state === 'win' ? 'Today is done' : 'Nothing open')), h('div', 'sub', t.focus.text ? 'Start it now' : 'Open Focus'));
     click(f, function () { api.postMessage({ type: 'openFocus' }); });
     var a = tile('inbox', 'Away inbox', !t.away.locked && t.away.review > 0 ? String(t.away.review) : '');
-    if (t.away.locked) { add(a, h('div', 'main', 'Locked'), h('div', 'sub', t.away.unsupported ? 'Needs Linux with bubblewrap' : 'Away opens after its safety review')); }
+    if (t.away.locked) { add(a, h('div', 'main', 'Locked'), h('div', 'sub', t.away.unsupported ? (t.away.needsBwrap ? 'Needs bubblewrap (Linux only)' : 'Linux only') : 'Off. Turn it on in Settings (Linux only)')); }
     else add(a, h('div', 'main big', String(t.away.review)), h('div', 'sub', (t.away.review === 1 ? 'job to review' : 'jobs to review') + (t.away.running ? ' \u00B7 ' + t.away.running + ' running' : '') + (t.away.queued ? ' \u00B7 ' + t.away.queued + ' waiting' : '')));
     click(a, function () { api.postMessage({ type: 'openAway' }); });
     var r = tile('pulse', 'Agent radar');
@@ -349,7 +349,8 @@ const JS = MOTION_JS + `
   function tick() {
     if (!clock) { return; }
     var d = nowDate(), t = p2(d.getHours()) + ':' + p2(d.getMinutes());
-    if (clock.hello.firstChild.nodeValue !== dayPart(d) + ', ') { clock.hello.firstChild.nodeValue = dayPart(d) + ', '; }
+    var hi = dayPart(d) + (clock.named ? ', ' : '');
+    if (clock.hello.firstChild.nodeValue !== hi) { clock.hello.firstChild.nodeValue = hi; }
     if (clock.time.textContent !== t) { clock.time.textContent = t; clock.time.setAttribute('datetime', t); }
     var ds = longDate(d); if (ds && clock.date.textContent !== ds) { clock.date.textContent = ds; }
   }
@@ -374,7 +375,7 @@ const JS = MOTION_JS + `
     var greet = h('div', 'greet'); var gl = h('div');
     var hello = h('h1', 'hello'); if (m.userName) { add(hello, document.createTextNode(m.greeting + ', '), h('span', 'nm', m.userName)); } else { add(hello, document.createTextNode(m.greeting)); }
     var dateEl = h('div', 'date', m.date), timeEl = h('time', 'clock', ''); add(gl, hello, dateEl);
-    clock = { hello: hello, time: timeEl, date: dateEl }; tick(); scheduleTick();
+    clock = { hello: hello, time: timeEl, date: dateEl, named: !!m.userName }; tick(); scheduleTick();
     if (!pet) {
       pet = VSC_CRAB.make('chill', 64);
       if (VSC_CRAB.firstToday()) { VSC_CRAB.pose(pet, 'wave'); VSC_CRAB.rare(pet, m.greeting.toLowerCase(), 0.5); setTimeout(function () { VSC_CRAB.pose(pet, 'chill'); }, 3300); }

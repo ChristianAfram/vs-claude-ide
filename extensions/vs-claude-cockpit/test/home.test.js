@@ -207,3 +207,11 @@ test('the greeting name comes from the userName setting, never a built-in name',
 	assert.strictEqual(buildHome({ ...base, userName: '  Sam <b> ' }).userName, 'Sam b');
 	assert.ok(!/NAME\s*=\s*'/.test(require('fs').readFileSync(path.join(__dirname, '../src/home/homeHtml.js'), 'utf8')), 'no hard-coded name in the page script');
 });
+
+test('the Home page: no dangling comma without a name, and the Away card says Off / Linux only', () => {
+	assert.ok(JS.includes("var hi = dayPart(d) + (clock.named ? ', ' : '');"), 'the clock tick adds the comma only when a name follows');
+	assert.ok(JS.includes('named: !!m.userName'));
+	assert.ok(JS.includes('Off. Turn it on in Settings (Linux only)'));
+	assert.ok(JS.includes("'Linux only'"));
+	assert.ok(!JS.includes('safety review'));
+});

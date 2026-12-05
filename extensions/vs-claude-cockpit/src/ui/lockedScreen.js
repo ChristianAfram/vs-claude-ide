@@ -9,8 +9,8 @@ const CSS = `.locked { min-height: 70vh; display: flex; flex-direction: column; 
 .locked .vcrab { display: block; }`;
 const JS = `(function () {
   var root = document.getElementById('root'); var box = document.createElement('div'); box.className = 'page locked';
-  var pet = VSC_CRAB.make('doze', 90); var h = document.createElement('h1'); h.textContent = window.__locked ? 'Away needs Linux with bubblewrap' : 'Away opens after its safety review';
-  var p = document.createElement('p'); p.textContent = window.__locked || 'Nothing can be queued or started yet. It turns on with the setting vsClaude.away.enabled once the review is done.';
+  var pet = VSC_CRAB.make('doze', 90); var h = document.createElement('h1'); h.textContent = window.__locked ? 'Away needs Linux with bubblewrap' : 'Away is off';
+  var p = document.createElement('p'); p.textContent = window.__locked || 'Nothing can be queued or started while it is off. Turn it on in Settings with vsClaude.away.enabled (Linux only).';
   box.appendChild(pet); box.appendChild(h); box.appendChild(p); root.appendChild(box);
 })();`;
 

@@ -49,7 +49,7 @@ test('listSkillFiles: fields, synced and folders without SKILL.md skipped, missi
 	assert.match(f.changed, /^[A-Z][a-z]{2} \d{1,2}$/);
 	assert.strictEqual(r.skills[1].description, '');
 	assert.strictEqual(r.skills[1].topic, 'other');
-	assert.strictEqual(r.skills[2].topic, 'craft');
+	assert.strictEqual(r.skills[2].topic, 'pictures');
 	assert.strictEqual(r.skills[2].hasReferences, false);
 	const none = listSkillFiles(path.join(c, 'nope'));
 	assert.deepStrictEqual([none.ok, none.skills], [false, []]);
@@ -58,11 +58,16 @@ test('listSkillFiles: fields, synced and folders without SKILL.md skipped, missi
 	assert.match(m.message, /No skills found/);
 });
 
-test('topics: order, every skill in ~/.claude (when present) lands in a real topic, craft rule', () => {
-	assert.deepStrictEqual(TOPICS.map(t => t.label), ['Sites & Framer', 'SEO & listings', 'Selling & offers', 'Writing', 'Pictures & media', 'System & agents', 'Craft apps', 'Other']);
+test('topics: derived from name and description (no hard-coded skill names), every skill lands in a real topic', () => {
+	assert.deepStrictEqual(TOPICS.map(t => t.label), ['Websites & design', 'Search & listings', 'Selling & business', 'Writing', 'Pictures & media', 'Code & agents', 'Other']);
 	assert.strictEqual(topicFor('anything-new'), 'other');
-	assert.strictEqual(topicFor('newcraft'), 'craft');
-	assert.strictEqual(topicFor('craft-anything'), 'craft');
+	assert.strictEqual(topicFor('my-seo-checker', 'Audit a site'), 'seo');
+	assert.strictEqual(topicFor('x', 'Edit photographs and retouch pictures'), 'pictures');
+	assert.strictEqual(topicFor('x', 'Build a landing page in HTML'), 'sites');
+	assert.strictEqual(topicFor('blog-helper', ''), 'writing');
+	assert.strictEqual(topicFor('x', 'Price a package and write the offer'), 'selling');
+	assert.strictEqual(topicFor('x', 'Review code before it ships'), 'system');
+	assert.ok(!/framer-mcp-design|photo-edit-and-grade|local-seo-pass/.test(fs.readFileSync(path.join(__dirname, '../src/data/skillTopics.js'), 'utf8')), 'no skill names in the topic file');
 	const real = path.join(os.homedir(), '.claude');
 	for (const s of listSkillFiles(real).skills) { assert.ok(TOPICS.some(t => t.id === s.topic), s.name); }
 });
@@ -71,7 +76,7 @@ test('buildSkillsModel: grouped, counts null while scanning, filled afterwards',
 	const c = makeClaude();
 	const m = buildSkillsModel({ claudeDir: c });
 	assert.strictEqual(m.total, 3);
-	assert.deepStrictEqual(m.topics.map(t => t.id), ['sites', 'craft', 'other']);
+	assert.deepStrictEqual(m.topics.map(t => t.id), ['sites', 'pictures', 'other']);
 	assert.strictEqual(m.usageReady, false);
 	assert.strictEqual(m.topics[0].skills[0].uses, null);
 	const m2 = buildSkillsModel({ claudeDir: c, counts: new Map([['photocraft', 3]]) });
