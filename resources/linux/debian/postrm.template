@@ -27,19 +27,25 @@ if hash update-mime-database 2>/dev/null; then
 	update-mime-database /usr/share/mime
 fi
 
-RET=true
-if [ -e '/usr/share/debconf/confmodule' ]; then
-	. /usr/share/debconf/confmodule
-	db_get @@NAME@@/add-microsoft-repo || true
-fi
-if [ "$RET" = "true" ]; then
-	eval $(apt-config shell APT_SOURCE_PARTS Dir::Etc::sourceparts/d)
-	CODE_SOURCE_PART=${APT_SOURCE_PARTS}vscode.sources
-	rm -f $CODE_SOURCE_PART
+# Only the Microsoft builds (code, code-insiders) own the Microsoft apt repository and key.
+# An allow-list, so uninstalling a renamed fork never removes another edition's repository.
+case "@@NAME@@" in
+code|code-insiders)
+	RET=true
+	if [ -e '/usr/share/debconf/confmodule' ]; then
+		. /usr/share/debconf/confmodule
+		db_get @@NAME@@/add-microsoft-repo || true
+	fi
+	if [ "$RET" = "true" ]; then
+		eval $(apt-config shell APT_SOURCE_PARTS Dir::Etc::sourceparts/d)
+		CODE_SOURCE_PART=${APT_SOURCE_PARTS}vscode.sources
+		rm -f $CODE_SOURCE_PART
 
-	CODE_TRUSTED_PART=/usr/share/keyrings/microsoft.gpg
-	rm -f $CODE_TRUSTED_PART
-fi
+		CODE_TRUSTED_PART=/usr/share/keyrings/microsoft.gpg
+		rm -f $CODE_TRUSTED_PART
+	fi
+	;;
+esac
 
 if [ "$1" = "purge" ] && [ -e '/usr/share/debconf/confmodule' ]; then
 	db_purge

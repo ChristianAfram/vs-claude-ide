@@ -57,13 +57,16 @@ vscode_copilot_link install "%{name}" || :
 
 # Register yum repository
 # TODO: #229: Enable once the yum repository is signed
-#if [ "@@NAME@@" != "code-oss" ]; then
+# Allow-list: only the Microsoft builds may register a repository.
+#case "@@NAME@@" in
+#code|code-insiders)
 #	if [ -d "/etc/yum.repos.d" ]; then
 #		REPO_FILE=/etc/yum.repos.d/@@NAME@@.repo
 #		rm -f $REPO_FILE
 #		echo -e "[@@NAME@@]\nname=@@NAME_LONG@@\nbaseurl=@@UPDATEURL@@/api/rpm/@@QUALITY@@/@@ARCHITECTURE@@/rpm" > $REPO_FILE
 #	fi
-#fi
+#	;;
+#esac
 
 # Install the desktop entry
 update-desktop-database &> /dev/null || :

@@ -39,7 +39,10 @@ if hash update-mime-database 2>/dev/null; then
 	update-mime-database /usr/share/mime
 fi
 
-if [ "@@NAME@@" != "code-oss" ]; then
+# Only the Microsoft builds (code, code-insiders) register the Microsoft apt repository and key.
+# An allow-list, so a renamed fork never adds them.
+case "@@NAME@@" in
+code|code-insiders)
 	# Remove the legacy bin command if this is the stable build
 	if [ "@@NAME@@" = "code" ]; then
 		rm -f /usr/local/bin/code
@@ -182,4 +185,5 @@ xfn5JwgySBIdWWvtOI05gw==
 			fi
 		fi
 	fi
-fi
+;;
+esac
