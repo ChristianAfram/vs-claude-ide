@@ -1,0 +1,63 @@
+name: Smoke test
+
+# Downloads the release packages and checks them on the OS they are made for:
+# product.json names, the cockpit extension, no Copilot, and that the binary starts with --version.
+# Runs by hand against an existing release, and after the release builds (called from release.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to check (for example v0.1.0)
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, runner: ubuntu-22.04, kind: linux }
+          - { name: Windows x64, runner: windows-latest, kind: win }
+          - { name: macOS arm64, runner: macos-15, kind: mac, arch: arm64 }
+          - { name: macOS x64, runner: macos-15-intel, kind: mac, arch: x64 }
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Linux
+        if: matrix.kind == 'linux'
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "vs-claude-linux-x64-*.tar.gz"
+          tar -xzf vs-claude-linux-x64-*.tar.gz
+          # the sandbox helper is not setuid on a runner; the check only prints the version
+          .github/scripts/smoke-check.sh VSCode-linux-x64/resources/app VSCode-linux-x64/vs-claude
+      - name: macOS
+        if: matrix.kind == 'mac'
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "vs-claude-darwin-${{ matrix.arch }}-*.zip"
+          ditto -x -k vs-claude-darwin-${{ matrix.arch }}-*.zip unpacked
+          APP="unpacked/VS Claude.app/Contents"
+          EXE="$(find "$APP/MacOS" -maxdepth 1 -type f | head -1)"
+          echo "binary: $EXE"
+          .github/scripts/smoke-check.sh "$APP/Resources/app" "$EXE"
+      - name: Windows
+        if: matrix.kind == 'win'
+        shell: bash
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "vs-claude-win32-x64-*.zip" -p "VSClaudeSetup-x64-*.exe"
+          7z x -y -bso0 -bsp0 vs-claude-win32-x64-*.zip -ounpacked
+          ls VSClaudeSetup-x64-*.exe >/dev/null && echo "PASS  setup exe attached"
+          .github/scripts/smoke-check.sh unpacked/resources/app "unpacked/VS Claude.exe"

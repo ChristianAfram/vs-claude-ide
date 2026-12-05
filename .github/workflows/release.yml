@@ -101,3 +101,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "$RELEASE_TAG" vs-claude-darwin-${{ matrix.arch }}-*.zip --clobber
+
+  smoke:
+    needs: [linux, windows, macos]
+    name: Smoke test
+    uses: ./.github/workflows/smoke.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
