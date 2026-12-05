@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/ChristianAfram/vs-claude-ide/security/advisories/new
+    about: Report a vulnerability privately, not as a public issue.
+  - name: Claude Code bug
+    url: https://github.com/anthropics/claude-code/issues
+    about: Problems in Claude Code itself (the chat, the CLI) go to Anthropic.
+  - name: FAQ
+    url: https://github.com/ChristianAfram/vs-claude-ide#faq
+    about: Official? Cost? Data? Supported systems? Answered here.

@@ -1,0 +1,77 @@
+name: Bug report
+description: Something in VS Claude is broken or behaves wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A bug with clear steps gets fixed fastest.
+        Security problem? Do not post it here: see SECURITY.md. A bug in Claude Code itself belongs to https://github.com/anthropics/claude-code/issues.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version and desktop
+      placeholder: "Fedora 43, GNOME 49 / Windows 11 24H2 / macOS 15.2"
+  - type: input
+    id: release
+    attributes:
+      label: VS Claude release and package
+      placeholder: "v0.1.0, .deb"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - First launch / welcome
+        - Brain setup
+        - Home
+        - Usage
+        - Brain search
+        - Sessions
+        - Tasks
+        - Skills
+        - Memory & Soul
+        - Knowledge
+        - Live typing
+        - Radar
+        - Focus
+        - Away
+        - Theme, icons or window look
+        - Install or build
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Errors from Help > Toggle Developer Tools > Console, or a screenshot. Remove anything personal before you paste.
+      render: text

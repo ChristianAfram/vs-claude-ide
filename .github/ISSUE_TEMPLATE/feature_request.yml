@@ -1,0 +1,30 @@
+name: Feature request
+description: An idea that would make VS Claude better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Check the roadmap issue and open requests first; a thumbs-up on an existing one counts as a vote.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: The job you are trying to get done, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: The workaround, and what is slow or annoying about it.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work. A sketch or screenshot helps.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to help build it?
+      options:
+        - label: I would like to open a pull request for this.
