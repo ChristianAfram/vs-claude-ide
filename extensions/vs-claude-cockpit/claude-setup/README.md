@@ -1,20 +1,22 @@
 # claude-setup: templates for your own Claude brain
 
-Templates only. They hold no personal content. The "Set up my Claude brain" step of the VS Claude welcome screen (command **Set up VS Claude**) puts a prompt into the Claude Code chat. Claude interviews you in a few multiple-choice questions and then builds your own copy of this layout in your Claude folder (default `~/.claude`), without overwriting anything that exists, and keeps it in a local git history.
+Templates only. They hold no personal content. The "Set up my Claude brain" step of the VS Claude welcome screen (command **Set up VS Claude**) puts a prompt into the Claude Code chat. It works in one of two modes, chosen by what it finds: a fresh folder is interviewed and built whole; an existing setup is audited, shown as a gap list, and extended file by file. Nothing is ever overwritten or deleted, and the history stays local.
 
 ## Layout
 
 ```
-~/.claude/
-  CLAUDE.md        index: imports SOUL.md and MEMORY.md, plus a table of every other file and when to read it
-  SOUL.md          who Claude is for you: roles, quality bar, how it communicates, operating rules (changes rarely)
-  MEMORY.md        short dated facts about you and your decisions
-  knowledge/       reference files on topics (one topic per file)
-  skills/<name>/SKILL.md    a way of doing something that will be needed again
-  agents/<name>.md          helper agents: builder, reviewer, researcher, ...
+~/.claude/                          (Windows: %USERPROFILE%\.claude)
+  CLAUDE.md          index: imports SOUL.md and MEMORY.md, plus a table of every other file and when to read it
+  SOUL.md            who Claude is for you: roles, quality bar, how it communicates, hard rules, operating rules (changes rarely)
+  MEMORY.md          short dated facts about you and your decisions, each with a source
+  knowledge/         delegation-log.md, subagent-models.md, machine-and-setup.md, plus one file per topic
+  skills/<name>/SKILL.md     a way of doing something that will be needed again; system-review audits the whole setup
+  agents/<name>.md           builder, reviewer, researcher (model and effort in the frontmatter)
+  hooks/lesson-reminder.js   hourly reminder to save lessons, and a note before compaction (Node, any OS)
+  .gitignore         allow-list: only the files above enter the local git history
 ```
 
-The files here are starting points with `{{placeholders}}`. `gitignore.template` becomes `~/.claude/.gitignore`: it ignores everything except the brain files, so credentials, settings and session logs never enter the history.
+The files here are starting points with `{{placeholders}}` and `GUIDANCE` comments that Claude removes when it writes your copy. `README.md` files and `hooks/settings-snippet.json` (the block that wires the lesson hook into `settings.json`) are notes for Claude, not part of your folder. `SETUP-PROMPT.md` is the same prompt as the welcome screen, to paste into Claude Code without VS Claude; regenerate it with `node scripts/build-setup-prompt.js`.
 
 ## How the VS Claude screens read it
 

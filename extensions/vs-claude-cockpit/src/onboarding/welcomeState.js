@@ -61,7 +61,16 @@ function cleanInstall(raw, installed) {
 	return { status, message: String(raw && raw.message || '').replace(/[\u0000-\u001f\u007f<>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240) };
 }
 
-/** status per step: done | current | todo. The profile step is done when a name or a notes folder is set. */
+/**
+ * How one segment of the progress bar looks: 'done' for every step that is behind the current one or was completed, 'current' for the
+ * step being shown, 'todo' for the rest. (Before, a passed step that was not completed stayed grey: segment 2 grey beside a dim 1.)
+ */
+function progressSegment(index, current, completed) {
+	if (index === current) { return 'current'; }
+	return index < current || completed ? 'done' : 'todo';
+}
+
+/** status per step: done | current | todo; seg is the progress-bar look (see progressSegment). The profile step is done when a name or a notes folder is set. */
 function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesOk, install, theme, themeInstall, themePackInstalled }) {
 	const s = normalizeState(state);
 	const done = {
@@ -71,37 +80,93 @@ function buildModel({ state, claudeCodeInstalled, userName, notesDir, templatesO
 		theme: s.themePicked,
 		brain: s.done,
 	};
-	const steps = STEP_IDS.map((id, i) => ({ id, status: done[id] ? 'done' : i === s.step ? 'current' : 'todo' }));
+	const steps = STEP_IDS.map((id, i) => ({ id, status: done[id] ? 'done' : i === s.step ? 'current' : 'todo', seg: progressSegment(i, s.step, done[id]) }));
 	return { step: s.step, steps, claudeCodeInstalled: claudeCodeInstalled === true, signedIn: s.signedIn, userName: cleanName(userName), notesDir: cleanFolder(notesDir), templatesOk: templatesOk !== false, finished: s.done, install: cleanInstall(install, claudeCodeInstalled === true), theme: selectedTheme(theme), themePicked: s.themePicked, themes: THEMES, themePackInstalled: themePackInstalled === true, themeInstall: cleanInstall(themeInstall, themePackInstalled === true) };
 }
 
+const RAW_BASE = 'https://raw.githubusercontent.com/ChristianAfram/vs-claude-ide/main/extensions/vs-claude-cockpit/claude-setup';
+const OS_LABEL = { linux: 'Linux', darwin: 'macOS', win32: 'Windows' };
+
+/** How the Claude folder is shown: "~/.claude" (Windows: "%USERPROFILE%\.claude") when it is the default one, else the full path. */
+function showClaudeDir(claudeDir, platform, homeDir) {
+	const p = platform === 'win32' ? path.win32 : path.posix;
+	const c = String(claudeDir);
+	const norm = x => (platform === 'win32' ? x.toLowerCase() : x);
+	if (homeDir && norm(p.normalize(c)) === norm(p.join(String(homeDir), '.claude'))) { return platform === 'win32' ? '%USERPROFILE%\\.claude' : '~/.claude'; }
+	return c;
+}
+
 /**
- * The setup prompt. It is the heart of the onboarding: Claude interviews the owner in a few multiple-choice rounds, then builds
- * <claudeDir> from the templates. Paths are given in full so it works from any folder. Kept under 5000 characters (the limit of
- * Claude Code's own prompt links) so every way of delivering it works.
+ * The setup prompt ("Set up my Claude brain"). Claude detects what the Claude folder holds and runs one of two modes: fresh (interview,
+ * then build the whole skeleton from the templates) or existing (audit, gap list, additions file by file, never overwrite).
+ * Paths are short: the Claude folder as ~/.claude (Windows %USERPROFILE%\.claude) and ONE templates folder, both given once at the top.
+ * opts: { templatesDir, claudeDir, userName, notesDir, binDir, platform = process.platform, homeDir = os.homedir(), standalone = false }
+ * standalone = the copy-paste edition for people who run Claude Code without VS Claude: templates come from GitHub, no VS Claude hooks.
  */
-function buildSetupPrompt({ templatesDir, claudeDir, userName, notesDir, binDir }) {
-	const t = String(templatesDir), c = String(claudeDir);
-	const bin = String(binDir || path.join(t, '..', 'bin'));
+function buildSetupPrompt({ templatesDir, claudeDir, userName, notesDir, binDir, platform = process.platform, homeDir = require('os').homedir(), standalone = false }) {
+	const win = platform === 'win32';
+	const home = showClaudeDir(claudeDir || path.join(homeDir, '.claude'), platform, homeDir);
 	const name = cleanName(userName) || '(not given: ask me)';
 	const notes = cleanFolder(notesDir) || '(none: ask me if I keep notes in a folder)';
-	const j = (...p) => path.join(t, ...p);
-	return `Help me set up my personal Claude brain: the files in ${c} that Claude Code and VS Claude read at the start of every session. Work in small steps and keep every message short.
+	const osLine = standalone ? 'My system: find out which operating system this is and use commands that work on it.' : `My system: ${OS_LABEL[platform] || platform}. Use commands that work on it${win ? ' (write files with your file tools, not shell redirection)' : ''}.`;
+	const tilde = home.startsWith('~');
+	const folderLine = standalone
+		? 'My Claude folder: ~/.claude (on Windows %USERPROFILE%\\.claude). Called "the folder" below; ~ is my home folder.'
+		: `My Claude folder: ${home}. Called "the folder" below${tilde ? '; ~ is my home folder' : ''}.`;
+	const tmplLine = standalone
+		? `Templates: ${RAW_BASE}/<file> (the claude-setup folder of github.com/ChristianAfram/vs-claude-ide, main branch). Fetch each file when you need it, or read that folder if the repository is cloned on this computer. Called "the templates" below. Start with README.md.`
+		: `Templates: ${templatesDir}. Called "the templates" below. Read README.md there first.`;
+	const bin = String(binDir || path.join(String(templatesDir), '..', 'bin'));
+	const vsPart = standalone
+		? 'Mention once that VS Claude (github.com/ChristianAfram/vs-claude-ide) can also show usage and live typing, and leave it there.'
+		: `(b) VS Claude's Usage and Live screens. Its helper scripts vsc-statusline.js and vsc-live-hook.js are in ${bin} (called <bin>). Add a "statusLine" of type "command" running  node "<bin>/vsc-statusline.js"  and a PostToolUse hook with matcher "Write|Edit|MultiEdit|NotebookEdit" running  node "<bin>/vsc-live-hook.js"  (write <bin> out in full; escape the quotes in JSON). Never replace a statusLine that exists: ask me.`;
+	return `Help me set up my personal Claude brain: a skeleton of plain files that Claude Code and VS Claude read at the start of every session, so Claude knows how I work, what to ask first, and what to remember. You are my guide: friendly, short messages, small steps.
+
+Two modes, chosen by what you find: FRESH (the folder is empty or missing: interview me, then build everything) or EXISTING (a setup is already there: audit it, show the gaps, add file by file). Look first and tell me which mode in one line.
 
 My name: ${name}
 My notes folder: ${notes}
-Templates (read them first): ${j('README.md')}, ${j('CLAUDE.md')}, ${j('SOUL.md')}, ${j('MEMORY.md')}, ${j('knowledge', 'README.md')}, ${j('skills', 'README.md')}, ${j('agents', 'README.md')}, ${j('gitignore.template')}
+${folderLine}
+${tmplLine}
+${osLine}
 
-Rules
-1. Look at ${c} first. Tell me what already exists. Never overwrite and never delete anything. For every file or folder that exists, ask me: keep it, append to it, or write the new version beside it as <name>.new.
-2. Interview me before you write anything. Use the AskUserQuestion tool: multiple choice, your recommended option first, 2 to 4 questions per round, at most 3 rounds. Cover: what I do (work, study, projects); how you should talk to me (length, tone, language); how much you may decide alone and what you must always ask first; what you must never do; how to use subagents (you plan and check, builder, reviewer and researcher agents do the work); one first topic for a knowledge file. Skip what I already told you. Write down only what I tell you or what you verified. Never guess a fact about me.
-3. Then create, from the templates and my answers: CLAUDE.md (an index only: imports plus a table of the other files), SOUL.md (roles, quality bar, how you communicate, operating rules), MEMORY.md (dated facts about me, short), knowledge/ and skills/ (the README of each, plus one first knowledge file if I chose a topic), agents/ (builder.md, reviewer.md and researcher.md in the format agents/README.md describes), and .gitignore from gitignore.template. Replace every {{placeholder}}; leave out sections that do not apply. No secrets in any file.
-4. Show me the list of files with one line each and ask me to confirm.
-5. After my yes: run git init in ${c} if it is not a repository yet, git add only the files you created, commit with the message "Set up Claude brain". Never add a remote and never push.
-6. Then offer to switch on the Usage and Live screens. Show me the exact additions for ${path.join(c, 'settings.json')}: a "statusLine" of type "command" running the command line  node "${path.join(bin, 'vsc-statusline.js')}"  and a PostToolUse hook with matcher "Write|Edit|MultiEdit|NotebookEdit" running  node "${path.join(bin, 'vsc-live-hook.js')}"  (escape the quotes inside JSON). Merge them into the existing JSON without removing anything, and write only after my yes.
-7. Finish with what you made and one suggestion for what to teach you next.
+THE SKELETON (each file is made from its template: fill every placeholder from my answers, delete the GUIDANCE comments, drop a line you have no answer for instead of inventing one; README.md files in the templates are notes for you, not part of the skeleton)
+- CLAUDE.md: index only (imports plus the table Path | What is in it | When to read it)
+- SOUL.md: roles, quality bar, how you talk to me, hard rules, operating rules
+- MEMORY.md: short dated facts about me, each with a source tag
+- knowledge/: delegation-log.md, subagent-models.md, machine-and-setup.md, plus one first topic file if I pick one
+- skills/system-review/ (SKILL.md and scripts/check.js): audits the whole setup
+- agents/: builder.md, reviewer.md, researcher.md
+- hooks/lesson-reminder.js: reminder to save lessons (wired in the hooks step)
+- .gitignore from gitignore.template: an allow-list, so settings, credentials and session logs never enter the history
 
-You will need permission to write in ${c}: I will say yes.`;
+RULES FOR BOTH MODES
+- Never delete anything. Never overwrite: an existing file changes only by an addition I approved for that file, and a conflicting version is written beside it as <name>.new.
+- Write only what I tell you or what you verified. Date every memory entry with today's date and a source tag. No secrets in any file. Ask before storing health, money or private details about other people.
+- Ask every question with the AskUserQuestion tool: multiple choice, your recommended option first, 2 to 4 questions per round, at most 3 or 4 rounds. Skip what I already told you or what the files already say.
+
+FRESH MODE
+1. Interview me in rounds. Cover: who I am and what I work on; how you should talk to me (length, tone, language); autonomy (what you may decide alone and what you must always ask first); hard never-rules (never delete without asking is already in, ask what else); how to use subagents and models (you plan and check, builder, reviewer and researcher do the work; which tier for which job); one first knowledge topic worth a file.
+2. Show the list of files you will create, one line each, and ask me to confirm.
+3. After my yes, create them in the folder (parent folders as needed).
+4. Run git init in the folder if it is not a repository, git add only the files you created, commit with the message "Set up Claude brain". Never add a remote and never push.
+5. Run  node skills/system-review/scripts/check.js  in the folder, fix what it reports about your files, commit the fixes.
+
+EXISTING MODE
+1. Audit, read-only: list what the folder holds (CLAUDE.md, SOUL.md, MEMORY.md, knowledge/, skills/, agents/, hooks/, the hooks and statusLine in settings.json, git state) and read the files before judging them.
+2. Map it onto the skeleton. A rule that sits in a different file still counts as present: say where it is. Show a gap list: every skeleton item as present, partly there or missing, with a one-line proposal. Do not reformat, move or rename anything.
+3. Interview me only about what is missing.
+4. Go file by file. Missing file: show it, create it after my yes. File with gaps: show the exact lines you would add and ask: add, write <name>.new beside it, or skip. A long CLAUDE.md of rules stays as it is: propose adding the imports and the index table at the end, or put them in CLAUDE.md.new.
+5. Git: if the folder is a repository, offer one commit of only the files you touched; if not, ask before git init. Never add a remote and never push. Then run the check script as in fresh mode.
+
+THE HOOKS (both modes, after the files)
+Offer to wire: (a) the lesson hook: copy hooks/lesson-reminder.js from the templates into the folder's hooks/ if it is not there, and use the hooks block of hooks/settings-snippet.json with {{claudeDir}} replaced by the absolute path of the folder. ${vsPart}
+Merge into the folder's settings.json: keep everything already there, append to hook lists that exist, show me the merged result first, write only after my yes.
+
+THE END (both modes)
+Say in a few lines what you made or changed. Then ask what to teach you next, with 2 or 3 options tailored to what I told you: my first real skill from a job I repeat; a safety hook that blocks dangerous commands; a knowledge file for a second topic; the habit of saying "session is done" so you save what you learned and commit.
+
+You will need permission to write in the folder: I will say yes.`;
 }
 
-module.exports = { STATE_KEY, STEP_IDS, MAX_NAME, initialState, normalizeState, shouldAutoShow, reduce, cleanName, cleanFolder, buildModel, buildSetupPrompt };
+module.exports = { progressSegment, RAW_BASE, showClaudeDir, STATE_KEY, STEP_IDS, MAX_NAME, initialState, normalizeState, shouldAutoShow, reduce, cleanName, cleanFolder, buildModel, buildSetupPrompt };

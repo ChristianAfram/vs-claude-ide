@@ -16,7 +16,7 @@ const CSS = `
 .wel .logo { width: 48px; height: 48px; flex: none; align-self: flex-start; }
 .wel .dots { display: flex; gap: 8px; margin: 0 0 16px; }
 .wel .dot { flex: 1; height: 6px; border-radius: 3px; background: var(--line); border: 0; padding: 0; cursor: pointer; }
-.wel .dot.done { background: color-mix(in srgb, var(--accent) 55%, var(--line)); } .wel .dot.current { background: var(--accent); }
+.wel .dot.done { background: color-mix(in srgb, var(--accent) 60%, var(--line)); } .wel .dot.current { background: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .wel .panel { padding: 22px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
 .wel h1 { margin: 0; font-size: 22px; } .wel p { margin: 0; color: var(--dim); line-height: 1.5; }
 .wel label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--dim); }
@@ -145,7 +145,7 @@ const JS = `(function () {
     pet = VSC_CRAB.make('wave', 96); bubble = h('div', 'bubble', saying || "Let's make Claude yours."); bubble.setAttribute('role', 'status');
     var logo = h('img', 'logo'); logo.src = window.__logo; logo.alt = 'VS Claude'; add(top, logo, pet, bubble);
     var dots = h('div', 'dots'); dots.setAttribute('role', 'tablist');
-    m.steps.forEach(function (s, i) { var d = h('button', 'dot ' + (i === m.step ? 'current' : s.status === 'done' ? 'done' : '')); d.type = 'button'; d.title = TITLES[i]; d.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + TITLES[i] + (s.status === 'done' ? ' (done)' : '')); d.addEventListener('click', function () { send('goto', { step: i }); }); dots.appendChild(d); });
+    m.steps.forEach(function (s, i) { var d = h('button', 'dot ' + (s.seg === 'current' || s.seg === 'done' ? s.seg : '')); d.type = 'button'; d.title = TITLES[i]; d.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + TITLES[i] + (s.seg === 'done' ? ' (done)' : s.seg === 'current' ? ' (current)' : '')); d.addEventListener('click', function () { send('goto', { step: i }); }); dots.appendChild(d); });
     var p = h('div', 'panel'); BUILD[m.step](p);
     var nav = h('div', 'nav'), l = h('div', 'l'), r = h('div', 'r');
     add(l, link('Skip, do not show again', function () { send('skip'); }));

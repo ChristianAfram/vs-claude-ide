@@ -1,0 +1,11 @@
+{
+  "_comment": "Merge the hooks block into settings.json; never replace the file. Replace {{claudeDir}} with the full path of the Claude folder (forward slashes work on every system). Delete this _comment line when merging.",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "node \"{{claudeDir}}/hooks/lesson-reminder.js\" prompt" } ] }
+    ],
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "node \"{{claudeDir}}/hooks/lesson-reminder.js\" compact" } ] }
+    ]
+  }
+}

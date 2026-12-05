@@ -11,7 +11,7 @@ VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source 
 ## What is in it
 
 - Claude Code in the right-hand side bar, the built-in Copilot chat switched off, extensions from Open VSX.
-- A **welcome** on the first launch (front and centre, Home opens after it) (and under **Set up VS Claude** any time): Clawd the crab installs Claude Code from Open VSX for you (progress bar, with a Try again button and a link to the Extensions view if the download fails), installs the Claude themes and lets you pick one (swatches), helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat in the side panel. Claude then interviews you briefly and builds your own `~/.claude` (CLAUDE.md, SOUL.md, MEMORY.md, knowledge, skills, agents) from the templates in `claude-setup/`, without overwriting anything, and keeps it in a local git history.
+- A **welcome** on the first launch (front and centre, Home opens after it) (and under **Set up VS Claude** any time): Clawd the crab installs Claude Code from Open VSX for you (progress bar, with a Try again button and a link to the Extensions view if the download fails), installs the Claude themes and lets you pick one (swatches), helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat in the side panel. Claude then interviews you briefly and builds your own `~/.claude` skeleton (CLAUDE.md index, SOUL.md, MEMORY.md, knowledge, skills with a system-review audit, agents, a lesson-reminder hook) from the templates in `claude-setup/`. A fresh folder is built whole; an existing setup is audited and extended file by file. Nothing is overwritten or deleted, and the history stays local.
 - **Screens**
 
 | Screen | What it shows |
@@ -30,6 +30,10 @@ VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source 
 | Away runner | Background jobs Claude runs while you are away, in a sandbox. **Locked by default**; Linux with bubblewrap only |
 
 - A calm "Graphite Glass" theme with matching icons, and an optional translucent window.
+
+## Already using Claude Code?
+
+You do not need VS Claude to get the setup. Copy the prompt in [`claude-setup/SETUP-PROMPT.md`](claude-setup/SETUP-PROMPT.md) into Claude Code. It looks at your `~/.claude` folder (Windows: `%USERPROFILE%\.claude`): an empty one is interviewed and built whole, an existing one is audited, shown as a gap list and extended file by file, with a `<name>.new` beside anything that would conflict. The templates are in [`claude-setup/`](claude-setup/).
 
 ## Platforms
 
