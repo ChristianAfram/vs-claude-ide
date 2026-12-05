@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', '..'));
 const findings = [];
 const bad = (file, msg) => findings.push(`${file}: ${msg}`);
-const read = rel => { try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch { return null; } };
+const read = rel => { try { return fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n'); } catch { return null; } };
 const list = (rel, test) => { try { return fs.readdirSync(path.join(root, rel), { withFileTypes: true }).filter(test); } catch { return []; } };
 const walk = rel => list(rel, () => true).flatMap(e => (e.isDirectory() ? walk(path.join(rel, e.name)) : [path.join(rel, e.name)]));
 const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8' });
@@ -45,14 +45,14 @@ for (const e of list('skills', e => e.isDirectory())) {
 	const rel = path.join('skills', e.name, 'SKILL.md');
 	const t = read(rel);
 	if (t === null) { bad(rel, 'missing'); continue; }
-	const fm = (t.match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+	const fm = (t.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || '';
 	const name = (fm.match(/^name:\s*(.+)$/m) || [])[1];
 	if (!name) { bad(rel, 'frontmatter has no name'); } else if (name.trim() !== e.name) { bad(rel, `name "${name.trim()}" differs from the folder`); }
 	if (!/^description:\s*\S/m.test(fm)) { bad(rel, 'frontmatter has no description'); }
 }
 for (const e of list('agents', e => e.isFile() && e.name.endsWith('.md') && e.name !== 'README.md')) {
 	const rel = path.join('agents', e.name);
-	const fm = ((read(rel) || '').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+	const fm = ((read(rel) || '').match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || '';
 	for (const k of ['name', 'description', 'model']) { if (!new RegExp('^' + k + ':\\s*\\S', 'm').test(fm)) { bad(rel, `frontmatter has no ${k}`); } }
 }
 

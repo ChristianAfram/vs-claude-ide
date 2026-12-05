@@ -82,7 +82,7 @@ test('buildSkillsModel: grouped, counts null while scanning, filled afterwards',
 	const m2 = buildSkillsModel({ claudeDir: c, counts: new Map([['photocraft', 3]]) });
 	assert.strictEqual(m2.usageReady, true);
 	assert.deepStrictEqual(m2.topics.flatMap(t => t.skills).map(s => s.uses), [0, 3, 0]);
-	assert.ok(resolveSkill(c, 'photocraft').path.endsWith('photocraft/SKILL.md'));
+	assert.ok(resolveSkill(c, 'photocraft').path.endsWith(path.join('photocraft', 'SKILL.md')));
 	assert.strictEqual(resolveSkill(c, '../../etc/passwd'), null);
 });
 

@@ -3,7 +3,7 @@
 // Every "- [ ]" and "- [x]" line in the vault's .md files is a task. Notes under .obsidian and Files are skipped.
 const fs = require('fs');
 const path = require('path');
-const { expandHome, stripMarkdown, truncate, safeRead, longDate } = require('./util');
+const { expandHome, stripMarkdown, truncate, safeRead, longDate, toPosix } = require('./util');
 const { walkMarkdown } = require('./vault');
 const { scanTaskLines, parseTaskLine } = require('./taskWrite');
 const { parseTask, annotateTasks } = require('./home');
@@ -49,7 +49,7 @@ function scanVault(vault) {
 		let mtime = 0;
 		try { mtime = fs.statSync(file).mtimeMs; } catch { /* keep 0 */ }
 		const tasks = scanTaskLines(text).map(t => makeTask(file, t.line, t.raw, t.parsed, mtime));
-		if (tasks.length) { notes.push({ path: file, label: path.relative(vault, file).replace(/\.md$/, ''), mtime, tasks }); }
+		if (tasks.length) { notes.push({ path: file, label: toPosix(path.relative(vault, file)).replace(/\.md$/, ''), mtime, tasks }); }
 	}
 	return notes;
 }
@@ -136,7 +136,7 @@ function buildBoard({ vaultDir, now = Date.now(), ticks = [], claims = [], sound
 	const openCount = open.reduce((n, g) => n + g.tasks.length, 0);
 	// "Claude did this, check it": open tasks that an away job reported as done (~/.claude/away/claimed.json). Matched the way the
 	// job recorded them: vault-relative file, the whole normalised line text equal to the claim (taskText.sameTask). The vault is never edited.
-	const claimed = t => !t.done && Array.isArray(claims) && claims.some(c => c && c.vaultFile === path.relative(vault, t.path) && sameTask(t.raw, c.text));
+	const claimed = t => !t.done && Array.isArray(claims) && claims.some(c => c && c.vaultFile === toPosix(path.relative(vault, t.path)) && sameTask(t.raw, c.text));
 	const mark = t => { t.claimed = claimed(t); return t; };
 	const todayView = todayTasks.map(view).map(mark);
 	open.forEach(g => g.tasks.forEach(mark));

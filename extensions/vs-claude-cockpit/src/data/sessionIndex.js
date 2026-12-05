@@ -196,7 +196,7 @@ function timeRange(start, end, group) {
 function shortPath(p) {
 	const t = tildify(p);
 	if (t.length <= 30) { return t; }
-	const parts = t.split('/').filter(Boolean);
+	const parts = t.split(/[\\/]/).filter(Boolean);
 	return '…/' + parts.slice(-2).join('/');
 }
 

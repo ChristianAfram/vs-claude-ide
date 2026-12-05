@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { safeReaddir, safeRead, isSecretName, truncate } = require('./util');
+const { safeReaddir, safeRead, isSecretName, truncate, toPosix } = require('./util');
 const { scanTaskLines } = require('./taskWrite');
 
 const SKIP_DIRS = new Set(['.obsidian', 'Files', '.trash', '.git', 'node_modules']);
@@ -37,7 +37,7 @@ function loadTasks(vault) {
 		const text = safeRead(file);
 		if (!text || !text.includes('[ ]')) { continue; }
 		const tasks = scanTaskLines(text).filter(t => !t.parsed.done).map(t => ({ text: truncate(t.parsed.body.trim(), 120), line: t.line }));
-		if (tasks.length) { groups.push({ label: path.relative(vault, file).replace(/\.md$/, ''), path: file, tasks, mtime: mtime(file) }); }
+		if (tasks.length) { groups.push({ label: toPosix(path.relative(vault, file)).replace(/\.md$/, ''), path: file, tasks, mtime: mtime(file) }); }
 	}
 	return groups.sort((a, b) => b.mtime - a.mtime);
 }
@@ -71,7 +71,7 @@ function appendTask(vault, text, now = new Date()) {
 		prefix = `# VS claude tasks${eol}${eol}`;
 	}
 	fs.appendFileSync(file, `${prefix}- [ ] ${clean} (added ${ymd(now)})${eol}`);
-	return file;
+	return path.join(vault, 'VS claude', 'Tasks.md');   // under the folder as given, not its resolved real path (macOS tmp lives behind /var -> /private/var)
 }
 
 module.exports = { loadPlans, loadTasks, appendTask, walkMarkdown };

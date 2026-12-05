@@ -11,3 +11,23 @@ ThirdPartyNotices.txt eol=crlf
 **/*.json linguist-language=jsonc
 
 .github/workflows/*.lock.yml linguist-generated=true
+
+# VS Claude extension: everything is LF on every system (the tests compare file text byte for byte), pictures and media are binary.
+extensions/vs-claude-cockpit/** text eol=lf
+*.png binary
+*.gif binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp4 binary
+*.webm binary
+*.svg text eol=lf
+*.mp3 binary
+*.wav binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.pdf binary

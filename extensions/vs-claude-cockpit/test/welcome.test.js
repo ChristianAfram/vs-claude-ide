@@ -99,7 +99,7 @@ test('the setup prompt: standalone edition takes the templates from GitHub raw a
 
 test('SETUP-PROMPT.md is current: it is generated from the same builder (run node scripts/build-setup-prompt.js after changing the prompt)', () => {
 	const { renderSetupPromptMd, OUT } = require('../scripts/build-setup-prompt');
-	assert.strictEqual(fs.readFileSync(OUT, 'utf8'), renderSetupPromptMd());
+	assert.strictEqual(fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n'), renderSetupPromptMd());
 });
 
 test('every template the prompt needs ships inside the extension, and the skeleton files carry their guidance', () => {
@@ -170,7 +170,8 @@ test('the lesson hook: silent at first, a reminder after an hour, a compaction n
 	const { spawnSync } = require('child_process');
 	const { tmp } = require('./helpers/tmp');
 	const hook = path.join(T_DIR, 'hooks', 'lesson-reminder.js');
-	const env = { ...process.env, TMPDIR: tmp('hook'), TMP: tmp('hook2'), TEMP: tmp('hook3') };
+	const tmpRoot = tmp('hook');
+	const env = { ...process.env, TMPDIR: tmpRoot, TMP: tmpRoot, TEMP: tmpRoot };   // os.tmpdir() reads TMPDIR on POSIX and TEMP/TMP on Windows
 	const run = (mode, input) => spawnSync(process.execPath, [hook, mode], { input, encoding: 'utf8', env });
 	assert.match(run('compact', '').stdout, /Unsaved lessons/);
 	const first = run('prompt', JSON.stringify({ session_id: 's1' }));
@@ -178,8 +179,7 @@ test('the lesson hook: silent at first, a reminder after an hour, a compaction n
 	assert.strictEqual(first.stdout, '', 'the first prompt only starts the clock');
 	assert.strictEqual(run('prompt', JSON.stringify({ session_id: 's1' })).stdout, '', 'under an hour: silent');
 	assert.strictEqual(run('prompt', 'not json').status, 0);
-	const dir = path.join(env.TMPDIR, 'claude-lesson-reminder');
-	const mark = fs.existsSync(dir) ? path.join(dir, 's1') : path.join(env.TMP, 'claude-lesson-reminder', 's1');
+	const mark = path.join(tmpRoot, 'claude-lesson-reminder', 's1');
 	fs.writeFileSync(mark, String(Date.now() - 2 * 3600 * 1000));
 	const out = JSON.parse(run('prompt', JSON.stringify({ session_id: 's1' })).stdout);
 	assert.strictEqual(out.hookSpecificOutput.hookEventName, 'UserPromptSubmit');

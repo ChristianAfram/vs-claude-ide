@@ -16,8 +16,20 @@ function expandHome(p) {
 	return p;
 }
 
+/** A path with forward slashes (a note label or a vault-relative path looks the same on every system). */
+function toPosix(p) {
+	return String(p).split(path.sep).join('/');
+}
+
+/** Shortens the home folder to "~". On Windows the comparison ignores case and the slash direction, and the rest is shown with "/". */
 function tildify(p) {
 	const h = os.homedir();
+	if (process.platform === 'win32') {
+		const norm = s => String(s).replace(/\\/g, '/').replace(/\/+$/, '');
+		const np = norm(p), nh = norm(h);
+		if (np.toLowerCase() === nh.toLowerCase()) { return '~'; }
+		return np.toLowerCase().startsWith(nh.toLowerCase() + '/') ? '~' + np.slice(nh.length) : p;
+	}
 	if (p === h) { return '~'; }
 	return p.startsWith(h + '/') ? '~' + p.slice(h.length) : p;
 }
@@ -98,4 +110,4 @@ const FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = d => `${FULL_DAYS[d.getDay()]}, ${d.getDate()} ${FULL_MONTHS[d.getMonth()]}`;
 
-module.exports = { stripMarkdown, relTime, longDate, isSecretName, expandHome, tildify, truncate, firstSentence, safeReaddir, safeRead, formatWhen, formatReset, hhmm };
+module.exports = { stripMarkdown, relTime, longDate, isSecretName, expandHome, tildify, toPosix, truncate, firstSentence, safeReaddir, safeRead, formatWhen, formatReset, hhmm };
