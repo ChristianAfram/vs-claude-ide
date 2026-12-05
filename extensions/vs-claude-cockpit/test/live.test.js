@@ -10,7 +10,7 @@ const { spawnSync } = require('child_process');
 const { parseEventLine, Tailer } = require('../src/live/events');
 const { locateEdits, matchEol } = require('../src/live/locate');
 const { resolveSpeed, DEFAULT_CPS } = require('../src/live/speed');
-const { buildPlan, frameAt } = require('../src/live/reveal');
+const { buildPlan, frameAt, followTarget } = require('../src/live/reveal');
 
 const HOOK = path.join(os.homedir(), '.claude', 'hooks', 'live-write.sh');
 const tmp = () => T.tmp('live-test-');
@@ -134,6 +134,32 @@ function runHook(input, env) {
 	const r = spawnSync('bash', [HOOK], { input: typeof input === 'string' ? input : JSON.stringify(input), env: { ...process.env, ...env }, encoding: 'utf8' });
 	return { r, ms: Number(process.hrtime.bigint() - t0) / 1e6 };
 }
+test('follow: scrolls once the caret nears the bottom, leaving it a third from the bottom; never when away or at the end', () => {
+	// 30 visible lines (0-29) of a 500-line file: third = 10
+	assert.deepStrictEqual([
+		followTarget(5, 0, 29, 500, false),      // well inside: leave alone
+		followTarget(23, 0, 29, 500, false),     // still comfortable
+		followTarget(25, 0, 29, 500, false),     // near the fold: scroll so the caret sits 10 lines above the bottom
+		followTarget(60, 0, 29, 500, false),     // caret far below the fold (fast typing): still follows
+		followTarget(495, 400, 429, 500, false), // target clamps to the last line
+		followTarget(100, 90, 499, 500, false),  // end of file already in view
+		followTarget(25, 0, 29, 500, true),      // owner scrolled away
+		followTarget(3, 10, 40, 500, false),     // caret above the view: bring it back to the middle
+		followTarget(3, 10, 40, 500, true),
+		followTarget(0, 0, 0, 0, false),
+		followTarget(3, 0, 4, 100, false),       // tiny viewport
+	], [
+		null, null,
+		{ line: 35, center: false },
+		{ line: 70, center: false },
+		{ line: 499, center: false },
+		null, null,
+		{ line: 3, center: true },
+		null, null,
+		{ line: 5, center: false },
+	]);
+});
+
 const lines = f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
 
 test('hook: Edit, MultiEdit, Write, NotebookEdit; silent, exit 0, fast, 0700 dir and 0600 file', { skip: P.posix('the hook is a bash script and the checks read POSIX file modes') || !fs.existsSync(HOOK) }, () => {

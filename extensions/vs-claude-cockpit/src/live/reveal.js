@@ -64,4 +64,21 @@ function frameAt(plan, elapsed, charAt) {
 	return { hidden, typed, caret, ghost, done: false };
 }
 
-module.exports = { buildPlan, frameAt, GHOST_MS, GHOST_HOLD_MS, GHOST_MAX };
+/**
+ * Where the view should scroll so the typing caret stays in sight, like a person typing.
+ * Returns null (leave the view alone) or { line, center }: reveal that line; center true means
+ * bring the caret itself into the middle. Otherwise the line is a little below the caret, so
+ * the caret ends up about a third of the viewport above the bottom edge.
+ * userScrolledAway: the owner scrolled by hand and the caret is out of view; do nothing then.
+ */
+function followTarget(caretLine, firstVisible, lastVisible, lineCount, userScrolledAway) {
+	if (userScrolledAway || lineCount <= 0 || lastVisible < firstVisible) { return null; }
+	if (caretLine < firstVisible) { return { line: caretLine, center: true }; }
+	if (lastVisible >= lineCount - 1) { return null; }
+	const height = lastVisible - firstVisible + 1;
+	const third = Math.max(2, Math.floor(height / 3));
+	if (caretLine < lastVisible - Math.max(1, Math.floor(third / 2))) { return null; }
+	return { line: Math.min(lineCount - 1, caretLine + third), center: false };
+}
+
+module.exports = { buildPlan, frameAt, followTarget, GHOST_MS, GHOST_HOLD_MS, GHOST_MAX };

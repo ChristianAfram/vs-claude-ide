@@ -7,12 +7,14 @@ const path = require('path');
 const { Tailer } = require('./events');
 const { locateEdits, matchEol } = require('./locate');
 const { resolveSpeed } = require('./speed');
-const { buildPlan, frameAt } = require('./reveal');
+const { buildPlan, frameAt, followTarget } = require('./reveal');
 
 const CORAL = '#D97757';
 const MAX_BYTES = 1024 * 1024;   // bigger files just open
 const SYNC_WAIT_MS = 2000;       // wait for the editor to reload the file from disk
 const FRAME_MS = 16;
+const SCROLL_MS = 40;            // least time between two follow scrolls
+const OWN_SCROLL_MS = 600;       // visible-range changes this soon after our own scroll are ours
 const STALE_MS = 30000;          // ignore events older than this
 
 function register(context, vscode, deps) {
@@ -85,18 +87,16 @@ function register(context, vscode, deps) {
 	}
 
 	function follow(a, editor, fr, now) {
-		if (fr.caret === null || now - a.lastScroll < 90) { return; }
-		const line = doc => doc.positionAt(fr.caret).line;
-		const l = line(a.doc);
+		if (fr.caret === null || now - a.lastScroll < SCROLL_MS) { return; }
 		const vis = editor.visibleRanges;
 		if (!vis.length) { return; }
-		const last = vis[vis.length - 1].end.line;
-		const first = vis[0].start.line;
-		if (l >= last - 2 || l < first) {
-			a.lastScroll = now;
-			const target = Math.min(a.doc.lineCount - 1, l + 4);
-			editor.revealRange(new vscode.Range(target, 0, target, 0), l < first ? vscode.TextEditorRevealType.InCenterIfOutsideViewport : vscode.TextEditorRevealType.Default);
-		}
+		const l = a.doc.positionAt(fr.caret).line;
+		a.caretLine = l;
+		const t = followTarget(l, vis[0].start.line, vis[vis.length - 1].end.line, a.doc.lineCount, a.away === true);
+		if (!t) { return; }
+		a.lastScroll = now;
+		a.ownUntil = now + OWN_SCROLL_MS;
+		editor.revealRange(new vscode.Range(t.line, 0, t.line, 0), t.center ? vscode.TextEditorRevealType.InCenterIfOutsideViewport : vscode.TextEditorRevealType.Default);
 	}
 
 	function tick() {
@@ -193,6 +193,17 @@ function register(context, vscode, deps) {
 	}));
 	context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(doc => {
 		for (const [key, a] of anims) { if (a.doc === doc) { finish(key); } }
+	}));
+	// the owner scrolls by hand while the caret is out of view: stop following until it is in view again
+	context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => {
+		const vis = e.visibleRanges;
+		if (!vis.length) { return; }
+		const now = Date.now();
+		for (const a of anims.values()) {
+			if (a.doc !== e.textEditor.document || typeof a.caretLine !== 'number') { continue; }
+			const inView = a.caretLine >= vis[0].start.line && a.caretLine <= vis[vis.length - 1].end.line;
+			if (inView) { a.away = false; } else if (now > (a.ownUntil || 0)) { a.away = true; }
+		}
 	}));
 	// a tab that becomes visible mid-animation gets its decorations at once
 	context.subscriptions.push(vscode.window.onDidChangeVisibleTextEditors(() => { if (anims.size) { tick(); } }));
