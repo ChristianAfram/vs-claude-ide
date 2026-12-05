@@ -17,6 +17,13 @@ Not anymore. **Meet VS Claude**: one editor with Claude Code built in, a brain t
 <p align="center"><img src="docs/media/live-typing.gif" alt="Claude writes input validation into signup.ts live in the editor while the chat on the right explains the change" width="100%"></p>
 <p align="center"><sub>Live typing: you ask in the chat, and the file opens and types itself out as Claude writes it.</sub></p>
 
+### Why it's different
+
+- **Token-light.** A fresh brain costs about 2,400 tokens per session: the index, the soul and the memory. Knowledge and skills load only when a job needs them, so they grow to megabytes without growing every session. The `system-review` check flags any file the index does not name, so nothing hides outside it.
+- **Fast.** Clawd installs and sets up Claude Code on first launch. One search covers memory, knowledge, skills and every past session. Edits type themselves out live, your 5-hour and weekly limits sit on a chart before you hit them, and any past session is one copied command away from resuming. Builder, reviewer and researcher agents do the work in parallel while the main session plans and checks.
+- **Simple.** Plain Markdown in `~/.claude`, under local git. No database, no server of ours, no account beyond your Claude one, zero telemetry. The cockpit is plain JavaScript: no framework, no bundler, no npm dependencies.
+- **New.** A brain that writes its own lessons down while you work and turns a brief written three times into a permanent agent. Away runs jobs while you are gone, each in a bubblewrap sandbox (Linux). And Clawd.
+
 <p align="center">
   <a href="https://github.com/ChristianAfram/vs-claude-ide/releases/latest"><b>Download v0.1.0</b></a> ·
   <a href="#the-brain">The Brain</a> ·
@@ -64,6 +71,8 @@ flowchart TD
 | `hooks/` | **Lesson reminder** (hourly nudge to save what was learned, and a note before compaction), **safety guard** (asks before `rm -rf`, `git reset --hard` and other deletions), and the **usage** and **live** hooks that feed VS Claude's screens. |
 
 **It learns while you work.** When you correct Claude, the correction is written down on the spot, not at the end of the session. A method that worked becomes a skill. A brief Claude writes for the third time becomes a permanent agent. Say **"session is done"** and Claude updates memory, knowledge and skills, commits the folder and tells you in a few lines what it saved.
+
+**Light by design.** A fresh brain loads about 2,400 tokens per session. Knowledge and skills can grow to megabytes: Claude opens only the file the job needs.
 
 **It never overwrites you.** A fresh folder is interviewed and built whole. An existing setup is audited, shown as a gap list and extended file by file; a conflicting file gets a `<name>.new` beside it, and you decide.
 
@@ -183,6 +192,7 @@ Run it again any time with the command **Set up VS Claude**.
 | Claude Code | Installed for you on first launch | You install it |
 | Chat side bar | Claude Code; the built-in Copilot chat is switched off | Copilot chat built in, Claude Code beside it |
 | Personal brain (index, soul, memory, skills, agents, hooks) | Built for you by a guided interview | Write your own `CLAUDE.md` |
+| Tokens loaded at session start by the brain | ~2,400 (index, soul, memory; the rest on demand) | Whatever your `CLAUDE.md` holds |
 | Memory, skills and knowledge as screens | ✅ | ❌ |
 | One search over memory, knowledge, skills and sessions | ✅ | ❌ |
 | 5-hour and weekly limits as a live chart | ✅ | ❌ |
