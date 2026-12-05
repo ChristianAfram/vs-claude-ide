@@ -356,6 +356,7 @@ function createHome(context, brainView, brainProvider) {
 			case 'openAway': await vscode.commands.executeCommand('vsClaude.openAway'); break;
 			case 'openSetup': await vscode.commands.executeCommand('vsClaude.setup'); break;
 			case 'openRadar': await vscode.commands.executeCommand('vsClaude.openRadar'); break;
+			case 'openCrabArmy': await vscode.commands.executeCommand('vsClaude.openCrabArmy'); break;
 			case 'openBrain': await vscode.commands.executeCommand('vsClaude.openBrain', typeof m.q === 'string' ? m.q.slice(0, 200) : ''); break;
 		}
 	}
