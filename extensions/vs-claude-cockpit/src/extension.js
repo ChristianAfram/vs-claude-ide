@@ -12,6 +12,7 @@ const { loadProjects, summarizeSession, renderSummary, resumeCommand } = require
 const { loadUsage, usageSeverity } = require('./data/usage');
 const { buildHome } = require('./data/home');
 const { renderHomeHtml, makeNonce } = require('./home/homeHtml');
+const { graphRootRefusal, graphPageHtml } = require('./data/graphPage');
 const { buildSkillsModel, resolveSkill, createUsageCache } = require('./data/skills');
 const { renderSkillsHtml } = require('./skills/skillsHtml');
 const { buildMemory } = require('./data/memory');
@@ -590,13 +591,15 @@ function openGraph(context) {
 		vscode.window.showInformationMessage(`No knowledge map yet: ${file} not found.`);
 		return;
 	}
+	const refusal = graphRootRefusal(file);
+	if (refusal) { vscode.window.showWarningMessage(refusal); return; }
+	// only the graph's own folder is readable by the page, and the page runs under graphPageHtml's strict policy (no network, one pinned script)
 	const root = vscode.Uri.file(path.dirname(file));
 	const panel = vscode.window.createWebviewPanel('vsClaude.graph', 'Knowledge map', vscode.ViewColumn.Active, {
 		enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true,
 	});
 	panel.iconPath = tabIcon(context, 'graph');
-	const base = `<base href="${panel.webview.asWebviewUri(root)}/">`;
-	panel.webview.html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
+	panel.webview.html = graphPageHtml(html, { cspSource: panel.webview.cspSource, nonce: makeNonce(), baseHref: `${panel.webview.asWebviewUri(root)}/` });
 	context.subscriptions.push(panel);
 }
 

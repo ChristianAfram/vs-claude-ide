@@ -5,7 +5,11 @@ const path = require('path');
 const { buildKnowledgeModel, listKnowledgeFiles } = require('../data/knowledge');
 const { renderKnowledgeHtml } = require('./knowledgeHtml');
 const { makeNonce } = require('../home/homeHtml');
-const { expandHome } = require('../data/util');
+const fs = require('fs');
+const { expandHome, neutralizeMarkdown } = require('../data/util');
+
+// The Markdown preview shows a neutralised copy (no images, no raw HTML), so a knowledge file with web content in it loads nothing when previewed.
+const PREVIEW_SCHEME = 'vsclaude-knowledge';
 
 /**
  * @param context  the extension context
@@ -17,6 +21,13 @@ function register(context, vscode, deps = {}) {
 	const claudeDir = deps.claudeDir || (() => expandHome(vscode.workspace.getConfiguration('vsClaude').get('claudeDir') || '~/.claude'));
 	let panel;
 	let known = new Map();        // id -> { path, lines } of the last model sent
+	context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(PREVIEW_SCHEME, {
+		provideTextDocumentContent(uri) {
+			const f = known.get(decodeURIComponent(uri.query));
+			if (!f) { return '# Not available\n\nReopen the Knowledge tab and try again.\n'; }
+			try { return neutralizeMarkdown(fs.readFileSync(f.path, 'utf8')); } catch (err) { return `# Could not read the file\n\n${neutralizeMarkdown(err.message)}\n`; }
+		},
+	}));
 
 	function post() {
 		if (!panel) { return; }
@@ -41,7 +52,7 @@ function register(context, vscode, deps = {}) {
 			const pos = new vscode.Position(line - 1, 0);
 			await vscode.commands.executeCommand('vscode.open', uri, { selection: new vscode.Range(pos, pos), preview: false });
 		} else if (m.type === 'preview') {
-			await vscode.commands.executeCommand('markdown.showPreview', uri);
+			await vscode.commands.executeCommand('markdown.showPreview', vscode.Uri.from({ scheme: PREVIEW_SCHEME, path: '/' + path.basename(f.path), query: encodeURIComponent(m.id) }));
 		}
 	}
 
@@ -58,4 +69,4 @@ function register(context, vscode, deps = {}) {
 	return { show, update: post };
 }
 
-module.exports = { register };
+module.exports = { register, PREVIEW_SCHEME };

@@ -97,3 +97,24 @@ test('real library (if present) indexes with small chapter text', () => {
 	assert.ok(m.total > 0);
 	for (const t of m.topics) { for (const f of t.files) { for (const c of f.chapters) { assert.ok(c.text.length <= 300); } } }
 });
+
+test('preview: the Markdown preview gets a neutralised copy (no image, no raw HTML), never the file itself; unknown ids open nothing', async () => {
+	const c = makeClaude();
+	write(path.join(c, 'knowledge/web.md'), '# Web\n\n![x](https://evil.example/a.png)\n<img src="https://evil.example/b.png">\n');
+	const calls = [], providers = new Map(); let onMsg, html;
+	const vscode = {
+		workspace: { getConfiguration: () => ({ get: (k, d) => d }), registerTextDocumentContentProvider: (scheme, p) => { providers.set(scheme, p); return { dispose() { } }; } },
+		commands: { registerCommand: () => ({ dispose() { } }), executeCommand: async (...a) => { calls.push(a); } },
+		window: { createWebviewPanel: () => ({ webview: { set html(v) { html = v; }, cspSource: 'vscode-resource:', postMessage: () => true, onDidReceiveMessage: f => { onMsg = f; } }, onDidDispose: () => { }, reveal() { } }) },
+		Uri: { file: p => ({ scheme: 'file', fsPath: p }), from: o => o },
+		Position: class { }, Range: class { }, ViewColumn: { Active: 1 },
+	};
+	const { register, PREVIEW_SCHEME } = require('../src/knowledge/register');
+	const k = register({ subscriptions: [] }, vscode, { claudeDir: () => c });
+	k.show(); assert.ok(html); await onMsg({ type: 'ready' });
+	await onMsg({ type: 'preview', id: 'web.md' });
+	await onMsg({ type: 'preview', id: '../../etc/passwd' });
+	assert.deepStrictEqual(calls.map(a => [a[0], a[1].scheme, a[1].query]), [['markdown.showPreview', PREVIEW_SCHEME, 'web.md']]);
+	const text = providers.get(PREVIEW_SCHEME).provideTextDocumentContent(calls[0][1]);
+	assert.ok(!/(^|[^\\])!\[/m.test(text) && !/<img/i.test(text) && text.includes('&lt;img'), text);
+});

@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const { safeReaddir, tildify, truncate } = require('./util');
+const { safeReaddir, tildify, truncate, neutralizeMarkdown } = require('./util');
 
 const HEAD_BYTES = 128 * 1024;
 const TAIL_BYTES = 512 * 1024;
@@ -132,15 +132,18 @@ function renderSummary(sum) {
 		`- **Last message:** ${fmt(sum.end)}`,
 		`- **You wrote:** ${sum.users} messages`,
 		`- **Claude wrote:** ${sum.assistants} messages`,
-		`- **Resume:** \`cd ${sum.cwd || '.'} && claude --resume ${sum.id}\``,
+		`- **Resume:** \`${resumeCommand(sum.cwd || '.', sum.id)}\``,
 		'', '## Your messages', '',
 	];
 	if (!sum.userMessages.length) { lines.push('_No messages._'); }
 	sum.userMessages.forEach(m => lines.push(`- ${m.replace(/\n/g, ' ')}`));
-	return lines.join('\n') + '\n';
+	// the session's own text (title, messages, folder) may hold images or HTML: neutralised, so the Markdown preview loads nothing from the web
+	return neutralizeMarkdown(lines.join('\n')) + '\n';
 }
 
-function resumeCommand(projectPath, sessionId) {
+/** The line to paste into a terminal: a POSIX shell line, or on Windows a PowerShell line (single quotes with '' inside, ";" between the commands). */
+function resumeCommand(projectPath, sessionId, platform = process.platform) {
+	if (platform === 'win32') { return `Set-Location -LiteralPath '${String(projectPath).replace(/'/g, "''")}'; claude --resume ${sessionId}`; }
 	const q = /^[\w@%+=:,./~-]+$/.test(projectPath) ? projectPath : `'${projectPath.replace(/'/g, `'\\''`)}'`;
 	return `cd ${q} && claude --resume ${sessionId}`;
 }

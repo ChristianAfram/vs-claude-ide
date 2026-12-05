@@ -34,6 +34,11 @@ function tildify(p) {
 	return p.startsWith(h + '/') ? '~' + p.slice(h.length) : p;
 }
 
+/** Markdown that is safe to show in a preview: no image ("![" becomes "!\\[") and no raw HTML tag ("<" before a letter, "/", "!" or "?" becomes "&lt;"), so opening it loads nothing from the web. */
+function neutralizeMarkdown(text) {
+	return String(text == null ? '' : text).replace(/!\[/g, '!\\[').replace(/<(?=[A-Za-z\/!?])/g, '&lt;');
+}
+
 function truncate(s, max) {
 	s = String(s || '').replace(/\s+/g, ' ').trim();
 	return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s;
@@ -110,4 +115,4 @@ const FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = d => `${FULL_DAYS[d.getDay()]}, ${d.getDate()} ${FULL_MONTHS[d.getMonth()]}`;
 
-module.exports = { stripMarkdown, relTime, longDate, isSecretName, expandHome, tildify, toPosix, truncate, firstSentence, safeReaddir, safeRead, formatWhen, formatReset, hhmm };
+module.exports = { neutralizeMarkdown, stripMarkdown, relTime, longDate, isSecretName, expandHome, tildify, toPosix, truncate, firstSentence, safeReaddir, safeRead, formatWhen, formatReset, hhmm };

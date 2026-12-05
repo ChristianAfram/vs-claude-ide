@@ -174,6 +174,16 @@ test('resume command quotes paths with spaces', { skip: P.posix('the resume comm
 	assert.strictEqual(resumeCommand('/home/u/proj one', 'abc'), "cd '/home/u/proj one' && claude --resume abc");
 });
 
+test('resume command on Windows is a PowerShell line: single quotes doubled, ";" between the commands', () => {
+	assert.deepStrictEqual([resumeCommand('C:\\Users\\u\\it\'s here', 'abc', 'win32'), resumeCommand('/home/u/two', 'abc', 'linux')],
+		["Set-Location -LiteralPath 'C:\\Users\\u\\it''s here'; claude --resume abc", 'cd /home/u/two && claude --resume abc']);
+});
+
+test('sessions: the summary neutralises images and raw HTML from the session text, so its Markdown preview loads nothing from the web', () => {
+	const md = renderSummary({ id: 'x1', title: 'look ![t](https://evil.example/t.png)', cwd: '/home/u/p', users: 1, assistants: 0, userMessages: ['<img src="https://evil.example/a.png"> and ![a](https://evil.example/b.png)'] });
+	assert.ok(!/(^|[^\\])!\[/m.test(md) && !/<img/i.test(md), md);
+});
+
 test('util: formatWhen', () => {
 	const now = new Date(2026, 11, 4, 15, 0).getTime();
 	assert.strictEqual(formatWhen(new Date(2026, 11, 4, 14, 2).getTime(), now), 'today 14:02');
