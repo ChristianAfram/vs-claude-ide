@@ -294,6 +294,12 @@
           "default": true,
           "description": "Soft clicks when you tick a task (Tasks board, Focus, Claude column). Turn off for silence."
         },
+        "vsClaude.checkForUpdates": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Once a day, ask GitHub whether a newer VS Claude release exists and show one quiet notification. No sign-in is sent."
+        },
         "vsClaude.live.enabled": {
           "type": "boolean",
           "default": true,

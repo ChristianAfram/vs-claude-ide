@@ -30,6 +30,7 @@ const registerAway = require('./away/register').register;
 const registerFocus = require('./focus/register').register;
 const registerAwayLocked = require('./ui/lockedScreen').registerLocked;
 const registerBrain = require('./brain/register').register;
+const registerUpdateCheck = require('./update/register').register;
 const registerWelcome = require('./onboarding/register').register;
 const { claimedTasks } = require('./data/away');
 const { syncEnabled: syncAwayEnabled } = require('./data/awayEnable');
@@ -218,6 +219,7 @@ function activate(context) {
 	const usagePoller = startUsagePoller({ get claudeDir() { return claudeDir(); }, enabled: () => cfg().get('usage.poll', true) === true, onResult: r => { if (r.ok) { refreshUsage(); } } });
 	context.subscriptions.push({ dispose: () => usagePoller.stop() });
 	registerLive(context, vscode, { claudeDir });
+	registerUpdateCheck(context, vscode);
 	const tab = n => tabIcon(context, n);
 	registerRadar(context, vscode, { claudeDir, vaultPath: () => vaultDir(), tabIcon: tab, log: m => console.log('[vs-claude radar]', m) });
 	const awaySup = require('./data/awaySupport').awaySupport();
