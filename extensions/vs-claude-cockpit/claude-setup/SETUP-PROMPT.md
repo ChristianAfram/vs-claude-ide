@@ -28,6 +28,7 @@ THE SKELETON (each file is made from its template: fill every placeholder from m
 - knowledge/: delegation-log.md, subagent-models.md, machine-and-setup.md, plus one first topic file if I pick one
 - skills/system-review/ (SKILL.md and scripts/check.js): audits the whole setup
 - agents/: builder.md, reviewer.md, researcher.md
+- commands/wrapup.md: the /wrapup slash command that runs the wrap-up from SOUL.md
 - hooks/: lesson-reminder.js (reminder to save lessons) and guard.js (safety guard for dangerous commands); both are wired in the hooks step
 - .gitignore from gitignore.template: an allow-list, so settings, credentials and session logs never enter the history
 

@@ -12,6 +12,7 @@ Templates only. They hold no personal content. The "Set up my Claude brain" step
   knowledge/         delegation-log.md, subagent-models.md, machine-and-setup.md, plus one file per topic
   skills/<name>/SKILL.md     a way of doing something that will be needed again; system-review audits the whole setup
   agents/<name>.md           builder, reviewer, researcher (model and effort in the frontmatter)
+  commands/wrapup.md         the /wrapup slash command: runs your "session is done" wrap-up (memory, knowledge, skills, check, local commit, short report)
   hooks/lesson-reminder.js   hourly reminder to save lessons, and a note before compaction (Node, any OS)
   .gitignore         allow-list: only the files above enter the local git history
 ```

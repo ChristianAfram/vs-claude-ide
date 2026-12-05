@@ -103,7 +103,7 @@ test('SETUP-PROMPT.md is current: it is generated from the same builder (run nod
 });
 
 test('every template the prompt needs ships inside the extension, and the skeleton files carry their guidance', () => {
-	const need = ['README.md', 'CLAUDE.md', 'SOUL.md', 'MEMORY.md', 'gitignore.template', 'SETUP-PROMPT.md', 'knowledge/README.md', 'knowledge/delegation-log.md', 'knowledge/subagent-models.md', 'knowledge/machine-and-setup.md', 'skills/README.md', 'skills/system-review/SKILL.md', 'skills/system-review/scripts/check.js', 'agents/builder.md', 'agents/reviewer.md', 'agents/researcher.md', 'hooks/lesson-reminder.js', 'hooks/guard.js', 'hooks/settings-snippet.json'];
+	const need = ['README.md', 'CLAUDE.md', 'SOUL.md', 'MEMORY.md', 'gitignore.template', 'SETUP-PROMPT.md', 'knowledge/README.md', 'knowledge/delegation-log.md', 'knowledge/subagent-models.md', 'knowledge/machine-and-setup.md', 'skills/README.md', 'skills/system-review/SKILL.md', 'skills/system-review/scripts/check.js', 'agents/builder.md', 'agents/reviewer.md', 'agents/researcher.md', 'commands/wrapup.md', 'hooks/lesson-reminder.js', 'hooks/guard.js', 'hooks/settings-snippet.json'];
 	for (const f of need) { assert.ok(fs.existsSync(path.join(T_DIR, ...f.split('/'))), f); }
 	const p = alex();
 	for (const f of ['CLAUDE.md', 'SOUL.md', 'MEMORY.md', 'gitignore.template', 'hooks/lesson-reminder.js', 'hooks/settings-snippet.json']) { assert.ok(p.includes(f), 'prompt names ' + f); }
