@@ -381,12 +381,23 @@ class HandlerHost extends BaseHost {
 			log: () => { /* quiet */ },
 			sounds: () => host.settings.sounds !== false,
 			onTicked: (t: { path: string; body: string }) => { host.tickAdds.push(t); },
-			// Focus: the one `claude -p` call runs in a capped scope, like the extension does.
-			wrap: ['systemd-run', '--user', '--scope', '--quiet', '-p', 'MemoryMax=2G', '-p', 'MemorySwapMax=0', '--'],
+			// Focus: the one `claude -p` call runs in a capped scope when systemd-run exists, like the extension does (hostCaps.memoryScope); else it runs unwrapped.
+			wrap: this.memoryScope(2),
 			// Away: the handler's own kick() spawns process.execPath, which is Electron in the shared process, not node.
 			kick: () => this.kickRunner(),
 		});
 		return this.handler;
+	}
+
+	/** The extension's own hostCaps.memoryScope(): the systemd-run prefix when systemd-run is on this machine, an empty list otherwise (or when the module cannot be loaded). */
+	private memoryScope(maxGb: number): string[] {
+		try {
+			const caps = this.load('data', 'hostCaps.js') as { memoryScope(maxGb: number): string[] };
+			const wrap = caps.memoryScope(maxGb);
+			return Array.isArray(wrap) ? wrap : [];
+		} catch {
+			return [];
+		}
 	}
 
 	private kickRunner(): void {

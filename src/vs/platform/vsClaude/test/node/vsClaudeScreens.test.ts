@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { IVsClaudeScreenReply } from '../../common/vsClaude.js';
 import { VsClaudeService } from '../../node/vsClaudeService.js';
+import { createScreenHost } from '../../node/vsClaudeScreens.js';
 
 const REPO_ROOT = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', '..', '..', '..');
 
@@ -125,5 +126,22 @@ suite('VsClaudeService screens (real extension modules, temp folders)', function
 		const locked = await service.getScreenHtml('away', 'n0nce', 'https://csp.test', 'rich');
 		assert.ok(locked.includes('Away opens after its safety review'));
 		await service.screenClosed('a1');
+	});
+
+	test('focus: the claude call is wrapped in systemd-run only when hostCaps finds it; without it (or without hostCaps) it runs unwrapped', async () => {
+		const wraps: unknown[] = [];
+		for (const caps of [() => ['systemd-run', '--user', '--scope', '--'], () => [], undefined]) {
+			const load = (...parts: string[]): unknown => {
+				const file = parts.join('/');
+				if (file === 'data/util.js') { return { expandHome: (p: string) => p }; }
+				if (file === 'data/hostCaps.js') { if (!caps) { throw new Error('no hostCaps'); } return { memoryScope: caps }; }
+				if (file === 'focus/handler.js') { return { createHandler: (env: { wrap: unknown }) => { wraps.push(env.wrap); return { message: async () => ({}), dispose: () => { } }; } }; }
+				throw new Error(`unexpected load ${file}`);
+			};
+			const host = createScreenHost('focus', load, () => { });
+			await host.handle({ type: 'ready' }, {});
+			host.dispose();
+		}
+		assert.deepStrictEqual(wraps, [['systemd-run', '--user', '--scope', '--'], [], []]);
 	});
 });
