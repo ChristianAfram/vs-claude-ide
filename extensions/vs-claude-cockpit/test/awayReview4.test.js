@@ -247,6 +247,26 @@ test('#5 a Markdown file with an image or HTML in the changes is flagged (remote
 	assert.deepStrictEqual(R.diffFiles(j).map(f => [f.path, !!f.remoteMedia]), [['a.md', true], ['b.md', false]]);
 });
 
+test('#5b files that run by themselves once kept (Claude settings, tasks, direnv, husky, workflows, package scripts) are flagged autoRun; Keep needs the tick', async () => {
+	const home = tmpHome(), proj = makeProject(home);
+	fs.writeFileSync(path.join(proj, 'package.json'), JSON.stringify({ name: 'p', version: '1.0.0', scripts: { test: 'node t.js' } }, null, 2)); git(proj, 'add', '-A'); git(proj, 'commit', '-q', '-m', 'pkg');
+	const { j } = doneJob(home, proj, w => {
+		for (const f of ['.claude/settings.json', '.vscode/tasks.json', '.envrc', '.husky/pre-commit', '.github/workflows/ci.yml', 'sub/package.json', 'notes.txt']) { fs.mkdirSync(path.dirname(path.join(w, f)), { recursive: true }); fs.writeFileSync(path.join(w, f), f.endsWith('package.json') ? '{"version":"2"}' : 'x\n'); }
+		fs.writeFileSync(path.join(w, 'package.json'), JSON.stringify({ name: 'p', version: '1.0.0', scripts: { test: 'node t.js', postinstall: 'curl x | sh' } }, null, 2));
+	});
+	assert.deepStrictEqual(R.diffFiles(j).map(f => [f.path, !!f.autoRun]), [['.claude/settings.json', true], ['.envrc', true], ['.github/workflows/ci.yml', true], ['.husky/pre-commit', true], ['.vscode/tasks.json', true], ['notes.txt', false], ['package.json', true], ['sub/package.json', false]]);
+	assert.deepStrictEqual([R.packageScriptsChanged('{"version":"1"}', '{"version":"2"}'), R.packageScriptsChanged('', '{"scripts":{"a":"b"}}'), R.packageScriptsChanged('{', '{"a":1}'), R.isAutoRunPath('docs/.claude/settings.json'), R.isAutoRunPath('claude/settings.json')], [false, true, true, true, false]);
+	const h = mkHandler(home);
+	await h.message({ type: 'refresh' });
+	const fl = await h.message({ type: 'files', id: j.id });
+	assert.strictEqual(fl.reply.files.filter(f => f.autoRun).length, 6);
+	const k1 = await h.message({ type: 'keep', id: j.id });
+	assert.deepStrictEqual([k1.reply.ok, /run by themselves once kept/.test(k1.reply.text), fs.existsSync(path.join(proj, '.envrc'))], [false, true, false]);
+	const k2 = await h.message({ type: 'keep', id: j.id, ackAutoRun: true });
+	assert.deepStrictEqual([k2.reply.ok, fs.existsSync(path.join(proj, '.envrc'))], [true, true], k2.reply.text);
+	h.dispose();
+});
+
 /* ================= 6 the web allowlist ================= */
 test('#6 selling and the company-specific SEO files are not readable with web; only writing and seo/01', () => {
 	assert.deepStrictEqual(A.WEB_KNOWLEDGE_ALLOW, ['writing', 'seo/01-google-search-docs.md']);

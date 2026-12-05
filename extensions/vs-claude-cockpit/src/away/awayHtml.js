@@ -297,7 +297,7 @@ const JS = MOTION_JS + `
   }
   function fileRow(id, f) {
     var w = h('div', 'file'); var b = h('button'); b.type = 'button'; b.setAttribute('aria-expanded', openFile[id + ':' + f.n] ? 'true' : 'false');
-    b.appendChild(h('span', 'st', f.status)); b.appendChild(h('span', 'p', f.path)); if (f.tooLong) { b.appendChild(h('span', 'd', 'longer than 200 KB, blocks Keep')); } else if (f.linkReason) { b.appendChild(h('span', 'd', 'symbolic link, blocks Keep')); } else if (f.binary) { b.appendChild(h('span', f.blocksKeep ? 'd' : 'kdim', f.blocksKeep ? 'binary, blocks Keep' : f.newImage ? 'new image' : 'binary')); } else { b.appendChild(h('span', 'a', '+' + f.add)); b.appendChild(h('span', 'd', '\\u2212' + f.del)); } if (f.remoteMedia) { b.appendChild(h('span', 'd', 'can load web content (image or HTML)')); }
+    b.appendChild(h('span', 'st', f.status)); b.appendChild(h('span', 'p', f.path)); if (f.tooLong) { b.appendChild(h('span', 'd', 'longer than 200 KB, blocks Keep')); } else if (f.linkReason) { b.appendChild(h('span', 'd', 'symbolic link, blocks Keep')); } else if (f.binary) { b.appendChild(h('span', f.blocksKeep ? 'd' : 'kdim', f.blocksKeep ? 'binary, blocks Keep' : f.newImage ? 'new image' : 'binary')); } else { b.appendChild(h('span', 'a', '+' + f.add)); b.appendChild(h('span', 'd', '\\u2212' + f.del)); } if (f.remoteMedia) { b.appendChild(h('span', 'd', 'can load web content (image or HTML)')); } if (f.autoRun) { b.appendChild(h('span', 'd', 'runs by itself once kept')); }
     var holder = h('div'); w.appendChild(b); w.appendChild(holder);
     function show(d) {
       holder.textContent = '';
@@ -334,8 +334,11 @@ const JS = MOTION_JS + `
       var a = h('div', 'ask'); var nf = (files[j.id] || []).length; var blocked = (files[j.id] || []).filter(function (f) { return f.blocksKeep; }).length; a.appendChild(h('span', '', ask === 'keep' ? 'Merge ' + nf + ' file' + (nf === 1 ? '' : 's') + (blocked ? ' (' + blocked + ' block Keep)' : '') + ' into ' + (j.startBranch || 'your branch') + '?' : ask === 'drop' ? 'Drop this job?' : 'Stop this job?'));
       var media = ask === 'keep' ? (files[j.id] || []).filter(function (f) { return f.remoteMedia; }) : []; var ackBox = null;
       if (media.length) { var lab = h('label', 'd'); ackBox = document.createElement('input'); ackBox.type = 'checkbox'; lab.appendChild(ackBox); lab.appendChild(document.createTextNode(' ' + media.length + ' file' + (media.length === 1 ? '' : 's') + ' (' + media.slice(0, 3).map(function (f) { return f.path; }).join(', ') + ') can load images or HTML from the web when opened in a preview. I will open them as plain text. ')); a.appendChild(lab); }
-      var yes = btn('Yes', 'primary', function () { var t = ask; if (t === 'keep' && media.length && !(ackBox && ackBox.checked)) { return; } ask = null; api.postMessage({ type: t, id: j.id, ackMedia: !!(ackBox && ackBox.checked) }); drawDrawer(); });
-      if (media.length) { yes.disabled = true; ackBox.addEventListener('change', function () { yes.disabled = !ackBox.checked; }); }
+      var runs = ask === 'keep' ? (files[j.id] || []).filter(function (f) { return f.autoRun; }) : []; var runBox = null;
+      if (runs.length) { var lab2 = h('label', 'd'); runBox = document.createElement('input'); runBox.type = 'checkbox'; lab2.appendChild(runBox); lab2.appendChild(document.createTextNode(' ' + runs.length + ' file' + (runs.length === 1 ? '' : 's') + ' (' + runs.slice(0, 3).map(function (f) { return f.path; }).join(', ') + ') run by themselves once kept (settings, tasks, hooks, workflows or package scripts). I have read them. ')); a.appendChild(lab2); }
+      var ticked = function () { return (!media.length || (ackBox && ackBox.checked)) && (!runs.length || (runBox && runBox.checked)); };
+      var yes = btn('Yes', 'primary', function () { var t = ask; if (t === 'keep' && !ticked()) { return; } ask = null; api.postMessage({ type: t, id: j.id, ackMedia: !!(ackBox && ackBox.checked), ackAutoRun: !!(runBox && runBox.checked) }); drawDrawer(); });
+      if (media.length || runs.length) { yes.disabled = true; [ackBox, runBox].forEach(function (x) { if (x) { x.addEventListener('change', function () { yes.disabled = !ticked(); }); } }); }
       a.appendChild(yes);
       a.appendChild(btn('No', '', function () { ask = null; drawDrawer(); })); ft.appendChild(a);
     } else {

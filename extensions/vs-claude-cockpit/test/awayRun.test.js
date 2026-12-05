@@ -412,6 +412,33 @@ test('sandbox arguments: an empty root, no network namespace sharing, only the t
 	assert.match(w.command[2], /8792=\/mnt\/sock\/egress\.sock/); assert.ok(w.bwrap.join(' ').includes('HTTPS_PROXY'));
 });
 
+test('sandbox arguments: a node or claude under home binds only its own file (never home or ~/.local); a .js claude binds its package; a mount that would expose home throws', () => {
+	const home = tmp(), roBinds = a => { const r = []; for (let i = 0; i < a.length; i++) { if (a[i] === '--ro-bind') { r.push(a[i + 1]); } } return r; };
+	const node = path.join(home, 'bin', 'node'); fs.mkdirSync(path.dirname(node), { recursive: true }); fs.writeFileSync(node, '');
+	const nodeLink = path.join(home, '.local', 'bin', 'node'); fs.mkdirSync(path.dirname(nodeLink), { recursive: true }); fs.symlinkSync(node, nodeLink);
+	const pkg = path.join(home, '.npm-global', 'lib', 'node_modules', '@anthropic-ai', 'claude-code'); fs.mkdirSync(pkg, { recursive: true });
+	fs.writeFileSync(path.join(pkg, 'package.json'), '{}'); fs.writeFileSync(path.join(pkg, 'cli.js'), '');
+	const base = { home, jobDirPath: '/j', idDir: IDDIR, sockDir: '/tmp/vsca-x', web: false };
+	const ro = roBinds(R.sandboxArgs(Object.assign({ nodePath: nodeLink, claudeBin: path.join(pkg, 'cli.js') }, base)).bwrap);
+	assert.deepStrictEqual([ro.includes(node), ro.includes(pkg), ro.includes(home), ro.includes(path.join(home, '.local')), ro.includes(path.join(home, 'bin'))], [true, true, false, false, false]);
+	assert.ok(!ro.some(r => r === home || home.startsWith(r + path.sep)), 'no bind of home or a folder that holds it');
+	// a claude.js whose nearest package.json is home itself would bind home: refused
+	const loose = path.join(home, 'cli.js'); fs.writeFileSync(loose, ''); fs.writeFileSync(path.join(home, 'package.json'), '{}');
+	assert.throws(() => R.sandboxArgs(Object.assign({ nodePath: node, claudeBin: loose }, base)), /would expose the home folder/);
+	assert.deepStrictEqual([R.toolMount(path.join(home, '.ssh', 'node'), home), R.toolMount('/usr/bin/node', home), R.toolMount(node, home)], ['', '', node]);
+});
+
+test('sandbox arguments: every capability dropped; bubblewrap 0.8+ also gets its own user namespace with nested ones forbidden; the installed bubblewrap accepts them', () => {
+	assert.deepStrictEqual([R.bwrapHardening('bubblewrap 0.13.1'), R.bwrapHardening('bubblewrap 0.8.0'), R.bwrapHardening('bubblewrap 0.4.1'), R.bwrapHardening('')],
+		[['--unshare-user', '--disable-userns', '--cap-drop', 'ALL'], ['--unshare-user', '--disable-userns', '--cap-drop', 'ALL'], ['--cap-drop', 'ALL'], ['--cap-drop', 'ALL']]);
+	const a = R.sandboxArgs({ home: '/home/u', jobDirPath: '/j', idDir: IDDIR, sockDir: '/tmp/vsca-x', claudeBin: process.execPath, nodePath: process.execPath, web: false, bwrapVersion: 'bubblewrap 0.11.0' }).bwrap;
+	for (const need of ['--unshare-user', '--disable-userns', '--cap-drop']) { assert.ok(a.includes(need), need); }
+	if (!HAVE_BWRAP) { return; }
+	const v = spawnSync('bwrap', ['--version'], { encoding: 'utf8' }).stdout;
+	const r = spawnSync('bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', ...R.bwrapHardening(v), '/bin/sh', '-c', 'echo ok'], { encoding: 'utf8' });
+	assert.strictEqual(r.stdout.trim(), 'ok', r.stderr);
+});
+
 test('lock: with "start when I lock" on, queued jobs wait for the lock (or Start now) and start while locked; unlocking stops nothing', () => {
 	const home = tmpHome(); A.writeState(home, { startOnLock: true }); const q = [];
 	const j = A.createJob(home, { title: 'L', prompt: 'x' }, 1);

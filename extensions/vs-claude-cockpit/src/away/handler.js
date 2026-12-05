@@ -173,7 +173,7 @@ function createHandler(env) {
 					const files = fr.files;
 					// the list is remembered together with the branch tip it was made from and the status it was made in; Keep hands the tip back and the runner refuses when the branch is somewhere else
 					fileCache.set(j.id, { files, tip: String(fr.tip || ''), status: j.status });
-					return { reply: { type: 'files', id: j.id, count: files.length, files: files.map((f, n) => ({ n, path: f.path, add: f.add, del: f.del, binary: f.binary, status: f.status, hidden: !!f.hidden, becameBinary: !!f.becameBinary, blocksKeep: !!f.blocksKeep, newImage: !!f.newImage, tooLong: !!f.tooLong, linkReason: f.linkReason || '', remoteMedia: !!f.remoteMedia })), keepInto: j.startBranch || '' } };
+					return { reply: { type: 'files', id: j.id, count: files.length, files: files.map((f, n) => ({ n, path: f.path, add: f.add, del: f.del, binary: f.binary, status: f.status, hidden: !!f.hidden, becameBinary: !!f.becameBinary, blocksKeep: !!f.blocksKeep, newImage: !!f.newImage, tooLong: !!f.tooLong, linkReason: f.linkReason || '', remoteMedia: !!f.remoteMedia, autoRun: !!f.autoRun })), keepInto: j.startBranch || '' } };
 				}
 				case 'file': {
 					const j = known(msg.id); if (!j) { return bad('Unknown job'); }
@@ -190,6 +190,7 @@ function createHandler(env) {
 					const seen = j.project ? cacheEntry(j) : undefined;
 					if (j.project && !seen) { return bad('Open the changes first, then press Keep'); }
 					if (seen && seen.files.some(f => f.remoteMedia) && msg.ackMedia !== true) { return bad('Some files can load web content when opened in a preview. Tick the box to confirm you will read them as plain text, then press Yes.'); }
+					if (seen && seen.files.some(f => f.autoRun) && msg.ackAutoRun !== true) { return bad('Some files run by themselves once kept (settings, tasks, hooks, workflows or package scripts). Read them, tick the box, then press Yes.'); }
 					const r = await heavy('keep', { id: j.id, tip: seen ? seen.tip : '' }, HELPER_MS.keep);
 					fileCache.delete(j.id);
 					log(`away: keep ${j.id}: ${r.text}`);

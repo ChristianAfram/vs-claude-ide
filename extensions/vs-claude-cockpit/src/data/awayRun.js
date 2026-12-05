@@ -142,7 +142,37 @@ function writeIdentityFiles(idDir) {
 	return out;
 }
 
-function sandboxArgs({ home, jobDirPath, idDir, worktree, sockDir, claudeBin, nodePath, web, exists = p => fs.existsSync(p), extraEnv = {}, shares = [] }) {
+/**
+ * What of a tool (node, claude) is bound into the sandbox: the real FILE only, never its folder (a node at ~/bin/node made the old dirname(dirname(node)) bind the whole home).
+ * One exception: a JavaScript entry (an npm-installed claude, cli.js) needs its own package, so the nearest folder with a package.json is bound, at most four levels up.
+ * '' (nothing bound) when the result would be the root, the home folder, a folder that holds home, or one that holds or sits in a secret place.
+ */
+function toolMount(real, home) {
+	if (!real || real.startsWith('/usr/')) { return ''; }
+	let m = real;
+	if (/\.[cm]?js$/.test(real)) {
+		m = '';
+		for (let d = path.dirname(real), i = 0; i < 4 && d !== path.dirname(d); d = path.dirname(d), i++) { if (fs.existsSync(path.join(d, 'package.json'))) { m = d; break; } }
+		if (!m) { m = real; }
+	}
+	const under = (a, b) => a === b || a.startsWith(b + path.sep);
+	const homes = [home, realOf(home)].filter(Boolean);
+	const secret = ['.ssh', '.gnupg', '.config', '.codex', '.claude', '.local/share/keyrings', '.password-store', '.aws', '.kube', '.docker', '.netrc'].flatMap(n => homes.map(h => path.join(h, n)));
+	if (m === '/' || homes.some(h => under(h, m)) || secret.some(x => under(m, x) || under(x, m))) { return ''; }
+	return m;
+}
+
+/**
+ * Extra bubblewrap hardening from its version text (`bwrap --version`): always drop every capability; from 0.8.0 on also give the job its own user namespace and forbid it to make
+ * further ones (--disable-userns needs --unshare-user). Older bubblewrap gets only the cap drop.
+ */
+function bwrapHardening(versionText) {
+	const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(versionText || ''));
+	const atLeast08 = !!m && (Number(m[1]) > 0 || Number(m[2]) >= 8);
+	return (atLeast08 ? ['--unshare-user', '--disable-userns'] : []).concat(['--cap-drop', 'ALL']);
+}
+
+function sandboxArgs({ home, jobDirPath, idDir, worktree, sockDir, claudeBin, nodePath, web, bwrapVersion = '', exists = p => fs.existsSync(p), extraEnv = {}, shares = [] }) {
 	assertNoPersonalShareWithWeb(home, !!web, shares);
 	const a = ['--ro-bind', '/usr', '/usr'];
 	for (const d of ['/bin', '/lib', '/lib64', '/sbin']) {
@@ -155,15 +185,19 @@ function sandboxArgs({ home, jobDirPath, idDir, worktree, sockDir, claudeBin, no
 	for (const [n, f] of Object.entries(writeIdentityFiles(idDir))) { a.push('--ro-bind', f, path.join('/etc', n)); }
 	a.push('--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp', '--tmpfs', '/mnt');
 	const node = realOf(nodePath || nodeBin()), claude = realOf(claudeBin);
-	const nodeRoot = node && !node.startsWith('/usr/') ? path.dirname(path.dirname(node)) : '';
-	if (nodeRoot) { a.push('--ro-bind', nodeRoot, nodeRoot); }
-	if (claude && !claude.startsWith('/usr/')) { a.push('--ro-bind', claude, claude); }
+	// the binaries only, never their folders (see toolMount); a tool whose mount would expose home or a secret place is refused
+	for (const [what, real] of [['node', node], ['claude', claude]]) {
+		if (!real || real.startsWith('/usr/')) { continue; }
+		const m = toolMount(real, home);
+		if (!m) { throw new Error(`Refused: binding ${what} (${real}) into the sandbox would expose the home folder or a secret place`); }
+		if (!a.includes(m)) { a.push('--ro-bind', m, m); }
+	}
 	const launch = realOf(LAUNCH); if (launch) { a.push('--ro-bind', launch, launch); }
 	a.push('--bind', jobDirPath, SB_JOB);
 	if (worktree) { a.push('--bind', worktree, SB_WORK); }
 	a.push('--ro-bind', sockDir, SB_SOCK);
 	for (const [src, dst] of shares) { a.push('--ro-bind', src, dst); }
-	a.push('--unshare-pid', '--unshare-ipc', '--unshare-uts', '--hostname', SB_HOSTNAME, '--unshare-net', '--die-with-parent', '--new-session', '--clearenv');
+	a.push('--unshare-pid', '--unshare-ipc', '--unshare-uts', '--hostname', SB_HOSTNAME, '--unshare-net', '--die-with-parent', '--new-session', '--clearenv', ...bwrapHardening(bwrapVersion));
 	const nodeDir = node ? path.dirname(node) : '/usr/bin';
 	const env = Object.assign({
 		PATH: `${nodeDir}:/usr/local/bin:/usr/bin:/bin`, HOME: `${SB_JOB}/home`, CLAUDE_CONFIG_DIR: `${SB_JOB}/cfg`, TMPDIR: `${SB_JOB}/tmp`,
@@ -348,9 +382,7 @@ function redact(text) {
  * Text a job wrote, made safe to LOOK at: a Markdown preview loads images and raw HTML from the web by itself, which is a way to send what the job has read out through the address.
  * Every image opener "![" loses its meaning (inline, reference style, any scheme or none), and every "<" that starts a tag, comment or declaration becomes "&lt;". Links stay (nothing is fetched until clicked).
  */
-function neutralizeMarkdown(text) {
-	return String(text == null ? '' : text).replace(/!\[/g, '!\\[').replace(/<(?=[A-Za-z\/!?])/g, '&lt;');
-}
+const { neutralizeMarkdown } = require('./util');   // the same rule as the session summary and the knowledge preview
 const REPORT_WARNING = '> Do not open job files in the Markdown preview: they were written by an unattended job and can try to load images from the web. Read them as plain text.\n\n';
 /** report.md as the runner leaves it: the warning first, remote images and raw HTML neutralised. */
 const safeReport = text => REPORT_WARNING + neutralizeMarkdown(String(text).replace(/^> Do not open job files in the Markdown preview[^\n]*\n\n?/, ''));
@@ -575,7 +607,18 @@ const MERGE_TIMEOUT_MS = 120000;     // the merge itself; the page's helper for 
  * image whose first bytes match its type. hidden = a NEW file with a secret-looking name; becameBinary = a tracked file that now holds NUL bytes.
  * tooLong = the text diff is longer than MAX_DIFF (the page cuts it, so part of the change could not be seen): blocksKeep. linkReason = a change INTO a symbolic link (a tracked file turned into a link,
  * T) or any link that leads outside the worktree: blocksKeep. remoteMedia = a Markdown file that holds an image or raw HTML (opening it in a Markdown preview could load something from the web).
+ * autoRun = a file that tools run by themselves once it is in the project (Claude Code settings and hooks, VS Code tasks, direnv, git hooks through husky, CI workflows, or a changed
+ * "scripts" block of a package.json): Keep then needs a tick that the owner has read it.
  */
+const AUTO_RUN_PATH = /(^|\/)(\.claude\/settings[^/]*\.json|\.vscode\/tasks\.json|\.envrc|\.husky\/.+|\.github\/workflows\/.+)$/i;
+function isAutoRunPath(p) { return AUTO_RUN_PATH.test(String(p || '')); }
+/** True when the "scripts" block of a package.json differs between two texts ('' = file absent). Unreadable JSON on a changed file counts as changed: it cannot be shown to be harmless. */
+function packageScriptsChanged(before, after) {
+	if (before === after) { return false; }
+	const scripts = t => { if (t === '') { return {}; } const o = JSON.parse(t); return o && typeof o === 'object' && o.scripts !== undefined ? o.scripts : {}; };
+	try { return JSON.stringify(scripts(before)) !== JSON.stringify(scripts(after)); } catch { return true; }
+}
+
 function diffFiles(job) {
 	const cwd = job.repo || job.project;
 	if (!job.base || !job.branch) { return []; }
@@ -636,6 +679,12 @@ function diffFiles(job) {
 		if (!f.binary && f.status !== 'D' && /\.(md|markdown|mdx|mkd|mkdn|mdwn|mdown|markdn|mdtxt|mdtext|ipynb|html?)$/i.test(f.path)) {
 			const t = git(['cat-file', 'blob', `${tipRev}:${f.path}`], { cwd }).out;
 			if (/!\[|<\s*[A-Za-z!?\/]/.test(t)) { f.remoteMedia = true; }
+		}
+		if (isAutoRunPath(f.path)) { f.autoRun = true; }
+		else if (/(^|\/)package\.json$/i.test(f.path)) {
+			const was = f.status === 'A' ? { ok: true, out: '' } : git(['cat-file', 'blob', `${job.base}:${f.path}`], { cwd });
+			const now = f.status === 'D' ? { ok: true, out: '' } : git(['cat-file', 'blob', `${tipRev}:${f.path}`], { cwd });
+			if (!was.ok || !now.ok || packageScriptsChanged(was.out, now.out)) { f.autoRun = true; }
 		}
 	}
 	return files.sort((a, b) => (a.path < b.path ? -1 : 1));
@@ -1016,7 +1065,9 @@ async function runJob(home, id, env = {}) {
 		mkJobFolder(jdir);
 		if (!env.bwrapBin && process.platform !== 'linux') { throw new Error('Away needs Linux with bubblewrap, so the job was not started'); }
 		const bwrap = env.bwrapBin || 'bwrap';
-		if (!(spawnSync(bwrap, ['--version'], { encoding: 'utf8' }).status === 0)) { throw new Error('The sandbox (bubblewrap) is not available, so the job was not started'); }
+		const bwrapProbe = spawnSync(bwrap, ['--version'], { encoding: 'utf8' });
+		if (!(bwrapProbe.status === 0)) { throw new Error('The sandbox (bubblewrap) is not available, so the job was not started'); }
+		const bwrapVersion = String(bwrapProbe.stdout || '');
 		const claudeBin = env.claudeBin || process.env.VSC_AWAY_CLAUDE || path.join(home, '.local', 'bin', 'claude');
 		if (!fs.existsSync(claudeBin)) { throw new Error('Claude CLI not found'); }
 		if (!isEnabled(home)) { throw new Error('Away is switched off (setting vsClaude.away.enabled), so the job was not started'); }
@@ -1071,7 +1122,7 @@ async function runJob(home, id, env = {}) {
 				if (st.web) { proxies.push(await startEgressProxy({ sockPath: path.join(sockDir, 'egress.sock') })); }
 				const shares = readOnlyShares(home, vaultPath, st.spec).concat(extraShares || []);
 				const idDir = path.join(runnerDir, `etc-${st.name}`); fs.mkdirSync(idDir, { mode: 0o700 });
-					const sb = sandboxArgs({ home, jobDirPath, idDir, worktree: wt, sockDir, claudeBin, nodePath: nodeBin(), web: st.web, shares });
+					const sb = sandboxArgs({ home, jobDirPath, idDir, worktree: wt, sockDir, claudeBin, nodePath: nodeBin(), web: st.web, bwrapVersion, shares });
 				const args = [...sb.bwrap, ...sb.command, ...claudeArgs(Object.assign({}, job, { web: st.web }), SB_JOB, systemPrompt(SB_JOB, !!wt, st.web, sysOpts))];
 				const logFd = openRunnerFile(runnerDir, logs[0]);
 					let errFd; try { errFd = openRunnerFile(runnerDir, logs[1]); } catch (e) { fs.closeSync(logFd); throw e; }
@@ -1331,5 +1382,5 @@ function stopJob(home, id, env = {}) {
 	return r ? { ok: true, text: 'Stopping' } : { ok: false, text: 'Could not stop it' };
 }
 
-module.exports = { MERGE_TIMEOUT_MS, identityFiles, writeIdentityFiles, neutralizeOutputs, openRunnerFile, mergeState, neutralizeMarkdown, safeReport, recoverMerge, linkOutside, MAX_DIFF, rpcOp, startJob, blobInfo, isNewImage, dirUsage, fsSpace, lowSpaceReason, unlockTree, readOnlyShares, assertNoPersonalShareWithWeb, stagePlan, sanitizeFetched, findNestedGit, blobIsBinary, withOpLock, SB_JOB, SB_WORK, SB_SOCK, API_PORT, EGRESS_PORT, nodeBin, resolveInside, dirSize, redact, readToken, gitRuleFiles, recordClaims, detectLocked, git, sandboxArgs, claudeArgs, systemPrompt, DENY, readInside, writeInside, insideReal, prepareWorktree, removeWorktree, commitWorktree, diffFiles, diffStat, fileDiff,
+module.exports = { MERGE_TIMEOUT_MS, toolMount, bwrapHardening, isAutoRunPath, packageScriptsChanged, identityFiles, writeIdentityFiles, neutralizeOutputs, openRunnerFile, mergeState, neutralizeMarkdown, safeReport, recoverMerge, linkOutside, MAX_DIFF, rpcOp, startJob, blobInfo, isNewImage, dirUsage, fsSpace, lowSpaceReason, unlockTree, readOnlyShares, assertNoPersonalShareWithWeb, stagePlan, sanitizeFetched, findNestedGit, blobIsBinary, withOpLock, SB_JOB, SB_WORK, SB_SOCK, API_PORT, EGRESS_PORT, nodeBin, resolveInside, dirSize, redact, readToken, gitRuleFiles, recordClaims, detectLocked, git, sandboxArgs, claudeArgs, systemPrompt, DENY, readInside, writeInside, insideReal, prepareWorktree, removeWorktree, commitWorktree, diffFiles, diffStat, fileDiff,
 	keepJob, dropJob, runJob, tick, stopJob, parseResult, repoRoot, mergeInProgress, defaultNotify };
