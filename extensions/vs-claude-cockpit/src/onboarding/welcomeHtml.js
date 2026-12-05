@@ -58,26 +58,27 @@ const JS = `(function () {
   function say(text, pose) { saying = text; if (bubble) { bubble.textContent = text; } if (pet && pose) { VSC_CRAB.pose(pet, pose); } }
   function send(type, extra) { var o = extra || {}; o.type = type; api.postMessage(o); }
 
+  var LEAD = "Let's make Claude yours. ";
   function step0(p) {
     add(p, h('h1', '', 'Step 1: Claude Code'));
     var st = (m.install && m.install.status) || 'idle';
     if (m.claudeCodeInstalled) {
       add(p, h('p', 'ok', 'Claude Code is installed.'), h('p', '', 'It is the chat that does the work. VS Claude shows what it knows and does.'));
-      say('Found Claude Code. We are good.', 'dance');
+      say(LEAD + 'Found Claude Code. We are good.', 'dance');
     } else if (st === 'installing') {
       add(p, h('p', '', 'Installing Claude Code from Open VSX. This takes a moment and needs an internet connection.'));
       var bar = h('div', 'bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Installing Claude Code'); add(bar, h('span')); add(p, bar);
       add(p, h('p', 'warn', m.install.message || 'Downloading...'));
-      say('Fetching Claude Code for you. One moment.', 'chill');
+      say(LEAD + 'Fetching Claude Code for you. One moment.', 'chill');
     } else if (st === 'failed') {
       add(p, h('p', 'warn', 'Claude Code could not be installed automatically.'), h('p', '', m.install.message || 'The install did not finish.'));
       var fb = h('div', 'row2'); add(fb, btn('Try again', 'primary', function () { send('install'); }), btn('Open in Extensions view', '', function () { send('openExtensions'); }), btn('Open VSX page', '', function () { send('openVsx'); }));
       add(p, fb, btn('Check again', '', function () { send('recheck'); }));
-      say('The download failed. Try again, or install it by hand.', 'ask');
+      say(LEAD + 'The download failed. Try again, or install it by hand.', 'ask');
     } else {
       add(p, h('p', 'warn', 'Claude Code is not installed yet.'), h('p', '', 'VS Claude installs it for you from Open VSX (it is Anthropic software and is not bundled).'));
       add(p, btn('Install Claude Code', 'primary', function () { send('install'); }), btn('Check again', '', function () { send('recheck'); }));
-      say('I can fetch Claude Code for you. Press the button.', 'ask');
+      say(LEAD + 'I can fetch Claude Code for you. Press the button.', 'ask');
     }
   }
   function step1(p) {

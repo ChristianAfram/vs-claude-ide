@@ -207,3 +207,8 @@ test('signature verification is off by default in this build (the signing tool i
 	const contrib = fs.readFileSync(path.join(root, 'src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts'), 'utf8');
 	assert.match(contrib, /\[VerifyExtensionSignatureConfigKey\]: \{[^}]*default: false,/s);
 });
+
+test('step 1 always opens with Clawd saying "Let\'s make Claude yours." (in every install state)', () => {
+	assert.ok(JS.includes('var LEAD = "Let\'s make Claude yours. ";'));
+	assert.equal((JS.match(/say\(LEAD \+ /g) || []).length, 4);
+});
