@@ -106,6 +106,12 @@
         "icon": "$(pulse)"
       },
       {
+        "command": "vsClaude.openCrabArmy",
+        "title": "Crab army",
+        "category": "VS claude",
+        "icon": "$(organization)"
+      },
+      {
         "command": "vsClaude.openAway",
         "title": "Away inbox",
         "category": "VS claude",

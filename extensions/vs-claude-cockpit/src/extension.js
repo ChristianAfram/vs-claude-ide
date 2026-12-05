@@ -26,6 +26,7 @@ const registerUsage = require('./usage/register').register;
 const { startPoller: startUsagePoller } = require('./data/usagePoll');
 const registerLive = require('./live/register').register;
 const registerRadar = require('./radar/register').register;
+const registerCrabArmy = require('./crabs/register').register;
 const registerAway = require('./away/register').register;
 const registerFocus = require('./focus/register').register;
 const registerAwayLocked = require('./ui/lockedScreen').registerLocked;
@@ -220,6 +221,7 @@ function activate(context) {
 	registerLive(context, vscode, { claudeDir });
 	const tab = n => tabIcon(context, n);
 	registerRadar(context, vscode, { claudeDir, vaultPath: () => vaultDir(), tabIcon: tab, log: m => console.log('[vs-claude radar]', m) });
+	registerCrabArmy(context, vscode, { claudeDir, tabIcon: tab, log: m => console.log('[vs-claude crab army]', m) });
 	const awaySup = require('./data/awaySupport').awaySupport();
 	const awayOn = cfg().get('away.enabled', false) === true && awaySup.supported;   // locked until the runner's safety review is done
 	// The runner (systemd timers) never reads settings: it starts jobs only while this record exists. Written now and on every change of the setting (the screen itself needs a window reload).
