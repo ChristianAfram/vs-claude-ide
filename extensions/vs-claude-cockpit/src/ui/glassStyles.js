@@ -22,7 +22,7 @@ html { --ease: cubic-bezier(0.22, 1, 0.36, 1); --ease-exit: cubic-bezier(0.4, 0,
   --btn-bg: var(--vscode-button-secondaryBackground, transparent); --btn-fg: var(--vscode-button-secondaryForeground, var(--vscode-foreground)); --btn-hov: var(--vscode-button-secondaryHoverBackground, var(--vscode-list-hoverBackground));
   --btn-on: var(--vscode-button-foreground, #fff); --btn-on-hov: var(--vscode-button-hoverBackground, var(--vscode-button-background));
   --field: var(--vscode-sideBar-background, var(--vscode-editor-background)); --focus: var(--vscode-focusBorder, var(--vscode-button-background));
-  --accent-fg: var(--accent); --r-ctl: 6px; --r-card: 8px; --r-pop: 8px; --gap: 8px;
+  --accent-fg: color-mix(in srgb, var(--accent) 72%, var(--text)); --live-bg: color-mix(in srgb, var(--accent) 78%, #000); --r-ctl: 6px; --r-card: 8px; --r-pop: 8px; --gap: 8px;
   --hl: 0 0 0 0 transparent; --sh1: 0 0 0 0 transparent; --sh2: 0 4px 14px rgba(0,0,0,.18); --sh3: 0 8px 24px rgba(0,0,0,.35);
   --bf-in: none; --bf-pop: none; --scrim: rgba(0,0,0,.45); --fill: color-mix(in srgb, var(--text) 7%, transparent); }
 html[data-motion="subtle"] { --rise: 0px; --lift: 0px; --press: 1; --stagger: 0ms; --motion-fast: 80ms; --motion-base: 120ms; --motion-slow: 180ms; }
@@ -37,7 +37,7 @@ html.glass { color-scheme: dark;
   --vsc-motion-fast: 100ms; --vsc-motion-base: 180ms; --vsc-motion-slow: 280ms;
   --vsc-ease: cubic-bezier(0.22, 1, 0.36, 1); --vsc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   /* aliases the components read */
-  --accent: var(--vsc-accent); --accent-fg: color-mix(in srgb, var(--vsc-accent) 78%, #fff); --line: rgba(255,255,255,0.08); --dim: var(--vsc-text-2); --text: var(--vsc-text);
+  --accent: var(--vsc-accent); --live-bg: var(--vsc-accent); --accent-fg: color-mix(in srgb, var(--vsc-accent) 78%, #fff); --line: rgba(255,255,255,0.08); --dim: var(--vsc-text-2); --text: var(--vsc-text);
   --card: rgb(var(--vsc-base-light-rgb) / var(--vsc-alpha-popup)); --hov: rgba(255,255,255,.06);
   --screen: transparent; --pop: rgb(var(--vsc-base-rgb) / var(--vsc-alpha-popup));
   --btn-bg: rgba(255,255,255,.06); --btn-fg: var(--vsc-text); --btn-hov: rgba(255,255,255,.11); --btn-on: #1F1F21; --btn-on-hov: #E58A6B;
@@ -105,7 +105,7 @@ html.glass .bar.stuck { background: rgb(var(--vsc-base-rgb) / var(--vsc-alpha-po
 .seg button, .tabs .tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--dim); cursor: pointer; font-size: 12.5px;
   transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease), transform var(--motion-fast) var(--ease); }
 .seg button svg.ic { width: 14px; height: 14px; }
-.seg button .n { font-size: 11px; opacity: .8; }
+.seg button .n { font-size: 11px; opacity: .92; }
 .seg button:hover, .tabs .tab:hover { color: var(--text); background: var(--hov); }
 .seg button:active, .tabs .tab:active { transform: scale(var(--press)); }
 .seg button[aria-selected="true"], .seg button[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
@@ -138,7 +138,7 @@ html.glass .bar.stuck { background: rgb(var(--vsc-base-rgb) / var(--vsc-alpha-po
 .tile { flex: none; width: 32px; height: 32px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-fg); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .chip { font-size: 11px; padding: 0 8px; line-height: 20px; border-radius: 999px; white-space: nowrap; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
 .chip.dim { background: transparent; border: 1px solid var(--line); color: var(--dim); line-height: 18px; }
-.chip.live { background: var(--accent); color: var(--btn-on); font-weight: 600; }
+.chip.live { background: var(--live-bg); color: var(--btn-on); font-weight: 600; }
 .chip.soft { background: transparent; border: 1px solid var(--accent); color: var(--accent-fg); line-height: 18px; }
 
 /* buttons */
@@ -147,8 +147,8 @@ html.glass .bar.stuck { background: rgb(var(--vsc-base-rgb) / var(--vsc-alpha-po
 .retry { height: 32px; margin-top: 16px; }
 .btn:hover, .retry:hover { background: var(--btn-hov); }
 .btn:active, .retry:active { transform: scale(var(--press)); }
-.btn.primary { flex: 1; background: var(--accent); border-color: transparent; color: var(--btn-on); font-weight: 600; }
-.btn.primary:hover { background: var(--btn-on-hov); }
+.btn.primary { flex: 1; background: var(--live-bg); border-color: transparent; color: var(--btn-on); font-weight: 600; }
+.btn.primary:hover { background: color-mix(in srgb, var(--live-bg) 88%, var(--btn-on)); }
 .iconbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: transparent; color: var(--dim); cursor: pointer; transition: background-color var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease); }
 .iconbtn:hover { color: var(--text); background: var(--hov); }
 .iconbtn:active { transform: scale(var(--press)); }

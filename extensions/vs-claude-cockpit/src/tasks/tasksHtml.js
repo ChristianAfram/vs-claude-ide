@@ -91,8 +91,8 @@ const CSS = `.head { align-items: flex-end; flex-wrap: nowrap; }
 .task.leaving { overflow: hidden; opacity: 0; max-height: 0 !important; padding-top: 0; padding-bottom: 0; transition: max-height 240ms var(--ease-out), padding 240ms var(--ease-out), opacity 180ms var(--ease-out); }
 .task.enter { animation: enter 320ms var(--ease-out); }
 @keyframes enter { from { opacity: 0; transform: translateY(-6px); background: color-mix(in srgb, var(--accent) 16%, transparent); } to { opacity: 1; transform: none; } }
-.task.missed .text, .task.missed .cb { opacity: .5; }
-.task.missed .chip { opacity: .6; }
+.task.missed .text, .task.missed .cb { opacity: .7; }
+.task.missed .chip { opacity: .92; }
 .task.now { box-shadow: inset 3px 0 0 var(--accent); padding-left: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .task.now .cb { border-color: var(--accent); opacity: 1; }
 .task.now .text { font-weight: 600; }
@@ -503,7 +503,7 @@ const JS = MOTION_JS + `
   add(els.shell, head, top, els.tabs, els.cols);
   els.stateBox = h('div', 'state'); els.stateBox.hidden = true;
   els.toast = h('div', 'toast'); els.toast.setAttribute('role', 'status'); els.toast.setAttribute('aria-live', 'polite');
-  var page = h('div', 'page'); add(page, els.shell, els.stateBox);
+  var page = h('div', 'page'); page.setAttribute('role', 'main'); add(page, els.shell, els.stateBox);
   add(root, page, els.toast);
 
   document.addEventListener('keydown', function (ev) { if (ev.key === '/' && document.activeElement !== els.input && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); els.input.focus(); } });

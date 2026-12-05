@@ -10,7 +10,7 @@ const CSS = `
 .card .desc { margin: 0; color: var(--dim); font-size: 12.5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card .meta { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--dim); font-size: 11.5px; }
 .uses.hot { color: var(--accent-fg); font-weight: 600; }
-.uses.none { opacity: .75; }
+.uses.none { opacity: .92; }
 `;
 
 
@@ -185,7 +185,7 @@ const JS = MOTION_JS + `
   function render() {
     var keepFocus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.name : '';
     var m = state.model;
-    var page = h('div', 'page'); els.page = page;
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); els.page = page;
     var head = h('div', 'head');
     var left = h('div'); left.appendChild(h('h1', '', 'Skills'));
     if (m && m.ok && m.total) { left.appendChild(subline(m)); } else if (!m && !state.error) { left.appendChild(h('div', 'sub', 'Loading\\u2026')); }

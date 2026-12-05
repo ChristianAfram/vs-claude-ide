@@ -92,8 +92,8 @@ html:not(.glass) .card, html:not(.glass) .tool { box-shadow: inset 0 1px 0 rgba(
 .box { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--dim); border-radius: 4px; opacity: .8; }
 .task .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chips { flex: none; margin-top: 0; display: flex; gap: 8px; align-items: center; }
-.task.missed .text, .task.missed .box { opacity: .5; }
-.task.missed .chip { opacity: .55; }
+.task.missed .text, .task.missed .box { opacity: .7; }
+.task.missed .chip { opacity: .92; }
 .task.now { box-shadow: inset 3px 0 0 var(--accent); padding-left: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .task.now .box { border-color: var(--accent); opacity: 1; }
 .task.now .text { font-weight: 600; }
@@ -371,7 +371,7 @@ const JS = MOTION_JS + `
   }
   function render(m) {
     root.textContent = '';
-    var page = h('div', 'page');
+    var page = h('div', 'page'); page.setAttribute('role', 'main');
     var greet = h('div', 'greet'); var gl = h('div');
     var hello = h('h1', 'hello'); if (m.userName) { add(hello, document.createTextNode(m.greeting + ', '), h('span', 'nm', m.userName)); } else { add(hello, document.createTextNode(m.greeting)); }
     var dateEl = h('div', 'date', m.date), timeEl = h('time', 'clock', ''); add(gl, hello, dateEl);

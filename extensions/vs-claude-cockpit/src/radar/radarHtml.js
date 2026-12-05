@@ -60,7 +60,7 @@ const CSS = `html { --blue: var(--vscode-charts-blue, #5aa0d8); --warn: var(--vs
 .agent { min-height: 0; gap: 14px; padding: 18px 20px; }
 .agent.state-working { border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
 .agent.state-working::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
-.agent.state-idle { opacity: .58; transition: opacity var(--motion-base) var(--ease); }
+.agent.state-idle { opacity: .96; transition: opacity var(--motion-base) var(--ease); }
 .agent.state-idle:hover, .agent.state-idle:focus-within { opacity: .95; }
 .a-top .a-crab { flex: none; margin: -6px 0 -10px; }
 .a-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
@@ -77,7 +77,7 @@ const CSS = `html { --blue: var(--vscode-charts-blue, #5aa0d8); --warn: var(--vs
 .a-title.link:hover { color: var(--accent-fg); }
 .a-proj { margin-top: 2px; color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip.st { flex: none; margin-top: 1px; }
-.state-working .chip.st { background: var(--accent); color: var(--btn-on); font-weight: 600; }
+.state-working .chip.st { background: var(--live-bg); color: var(--btn-on); font-weight: 600; }
 .state-idle .chip.st { background: transparent; border: 1px solid var(--line); color: var(--dim); line-height: 18px; }
 .state-waiting .chip.st { background: color-mix(in srgb, var(--warn) 22%, transparent); }
 .meters { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 16px; }
@@ -366,7 +366,7 @@ const JS = MOTION_JS + POLL_JS + `
   function build() {
     root.textContent = ''; ctrls = { claude: {}, away: {}, scope: {} }; el = {};
     if (failure && !model) { var st = h('div', 'state'); add(st, h('h2', '', 'Could not read the radar'), h('p', '', failure)); st.appendChild(btn('retry', 'Try again', function () { post({ type: 'refresh' }); })); root.appendChild(st); return; }
-    var page = h('div', 'page'); root.appendChild(page);
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); root.appendChild(page);
     var head = h('div', 'head'), left = h('div'), tr = h('div', 'titlerow');
     var live = h('span', 'live'); live.appendChild(h('i')); live.appendChild(document.createTextNode('Live \\u00B7 every 2 s'));
     add(tr, radarSvg(), h('h1', '', 'Agent radar'), live);

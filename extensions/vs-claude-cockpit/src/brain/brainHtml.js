@@ -214,7 +214,7 @@ const JS = MOTION_JS + `
   }
 
   function build() {
-    var page = h('div', 'page'); els.page = page;
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); els.page = page;
     var head = h('div', 'head'); var left = h('div'); left.appendChild(h('h1', '', 'Ask my brain'));
     els.sub = h('div', 'sub'); left.appendChild(els.sub); head.appendChild(left); page.appendChild(head);
     var bar = h('div', 'bar'); els.bar = bar;

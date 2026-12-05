@@ -61,7 +61,7 @@ const CSS = `
 .job .ttl { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 .job .meta { color: var(--dim); font-size: 12px; margin-left: 44px; }
 .job .note { margin-left: 44px; font-size: 12px; color: var(--dim); }
-.job .note.err { color: var(--vscode-errorForeground, #f48771); }
+.job .note.err { color: color-mix(in srgb, var(--vscode-errorForeground, #f48771) 70%, var(--text)); }
 .job .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
 .job.running .dot { animation: vsc-pulse 1.4s var(--ease) infinite; }
 @keyframes vsc-pulse { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
@@ -122,7 +122,7 @@ const JS = MOTION_JS + `
   /* ---------- skeleton ---------- */
   var head = h('div', 'head'), sumBox = h('div'), gates = h('div', 'gates'), qbox = h('div', 'qbox'), lists = h('div');
   var scrim = h('div', 'scrim'), drawer = h('aside', 'drawer'); drawer.tabIndex = -1; drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-label', 'Job details');
-  var page = h('div', 'page'); add(page, head, sumBox, gates, qbox, lists); root.appendChild(page); add(document.body, scrim, drawer);
+  var page = h('div', 'page'); page.setAttribute('role', 'main'); add(page, head, sumBox, gates, qbox, lists); root.appendChild(page); add(document.body, scrim, drawer);
   var qformBox = h('div'), tplBox = h('div', 'tpls');
   var qhead = h('div', 'qhead'); add(qbox, qhead, tplBox, qformBox);
 

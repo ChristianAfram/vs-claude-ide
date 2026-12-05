@@ -303,7 +303,7 @@ const JS = MOTION_JS + String.raw`
   function render() {
     var keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : '';
     var m = state.model;
-    var page = h('div', 'page'); els.page = page;
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); els.page = page;
     var head = h('div', 'head'); var left = h('div'); left.appendChild(h('h1', '', 'Sessions'));
     if (ready()) { left.appendChild(subline(m)); }
     else if (!state.error && (!m || m.loading)) { left.appendChild(h('div', 'sub', 'Reading your sessions…')); }

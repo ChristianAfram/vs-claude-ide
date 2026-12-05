@@ -271,7 +271,7 @@ const JS = MOTION_JS + `
 
   function render() {
     var m = state.model;
-    var page = h('div', 'page'); els.page = page;
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); els.page = page;
     var head = h('div', 'head');
     var left = h('div'); left.appendChild(h('h1', '', 'Knowledge'));
     if (m && m.ok && m.total) { left.appendChild(subline(m)); } else if (!m && !state.error) { left.appendChild(h('div', 'sub', 'Loading\\u2026')); }

@@ -21,7 +21,7 @@ html { --blue: var(--vscode-charts-blue, #6aa6ff); --green: var(--vscode-testing
 code, .code { font-family: var(--vscode-editor-font-family, ui-monospace, "SF Mono", Menlo, Consolas, monospace); font-size: .92em; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); }
 .more { align-self: flex-start; margin: -4px 0 0 -4px; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--accent-fg); cursor: pointer; font-size: 12px; }
 .more:hover { text-decoration: underline; }
-.chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; --c: var(--dim); color: color-mix(in srgb, var(--c) 78%, var(--text)); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; --c: var(--dim); color: color-mix(in srgb, var(--c) 55%, var(--text)); background: color-mix(in srgb, var(--c) 15%, transparent); }
 .chip.said { --c: var(--dim); }
 .chip.correction, .chip.hard, .chip.project { --c: var(--accent); }
 .chip.seen, .chip.user { --c: var(--blue); }
@@ -432,7 +432,7 @@ const JS = MOTION_JS + `
 
   function render() {
     var m = state.model;
-    var page = h('div', 'page'); els.page = page;
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); els.page = page;
     var left = h('div'); left.appendChild(h('h1', '', 'Memory & Soul'));
     if (m && m.ok) { left.appendChild(subline(m)); } else if (!m && !state.error) { left.appendChild(h('div', 'sub', 'Loading\\u2026')); }
     page.appendChild(left);

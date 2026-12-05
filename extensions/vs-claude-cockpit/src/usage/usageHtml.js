@@ -451,7 +451,7 @@ const JS = MOTION_JS + `
   function build() {
     root.textContent = ''; charts = [];
     if (failure) { var st = h('div', 'state'); add(st, h('h2', '', 'Could not read usage'), h('p', '', failure)); var rb = h('button', 'retry', 'Try again'); rb.type = 'button'; rb.addEventListener('click', function () { api.postMessage({ type: 'refresh' }); }); st.appendChild(rb); root.appendChild(st); return; }
-    var page = h('div', 'page'); root.appendChild(page);
+    var page = h('div', 'page'); page.setAttribute('role', 'main'); root.appendChild(page);
     var head = h('div', 'head'), left = h('div'), tr = h('div', 'titlerow');
     tr.appendChild(h('h1', '', 'Usage'));
     if (!model) { add(left, tr, h('div', 'sub', 'Loading\\u2026')); }
