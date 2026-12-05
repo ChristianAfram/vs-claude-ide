@@ -311,8 +311,8 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
 			},
 			[VerifyExtensionSignatureConfigKey]: {
 				type: 'boolean',
-				description: localize('extensions.verifySignature', "When enabled, extensions are verified to be signed before getting installed."),
-				default: true,
+				description: localize('extensions.verifySignature', "When enabled, extensions are verified to be signed before getting installed. Off by default in VS Claude, which does not ship the signature verification tool."),
+				default: false,
 				scope: ConfigurationScope.APPLICATION,
 				included: isNative
 			},

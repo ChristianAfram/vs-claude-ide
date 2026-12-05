@@ -148,6 +148,7 @@
 		"completionsEnablementSetting": "",
 		"nextEditSuggestionsSetting": ""
 	},
+	"trustedExtensionPublishers": ["anthropic", "h1dr0n"],
 	"trustedExtensionAuthAccess": {
 		"github": [
 			"GitHub.copilot-chat"

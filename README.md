@@ -11,7 +11,7 @@ VS Claude is [Code - OSS](https://github.com/microsoft/vscode) (the open-source 
 ## What is in it
 
 - Claude Code in the right-hand side bar, the built-in Copilot chat switched off, extensions from Open VSX.
-- A **welcome** on the first launch (and under **Set up VS Claude** any time): Clawd the crab installs Claude Code from Open VSX for you (progress bar, with a Try again button and a link to the Extensions view if the download fails), helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat. Claude then interviews you briefly and builds your own `~/.claude` (CLAUDE.md, SOUL.md, MEMORY.md, knowledge, skills, agents) from the templates in `claude-setup/`, without overwriting anything, and keeps it in a local git history.
+- A **welcome** on the first launch (front and centre, Home opens after it) (and under **Set up VS Claude** any time): Clawd the crab installs Claude Code from Open VSX for you (progress bar, with a Try again button and a link to the Extensions view if the download fails), installs the Claude themes and lets you pick one (swatches), helps you sign in, asks for your name and notes folder, and puts a ready prompt into the Claude Code chat in the side panel. Claude then interviews you briefly and builds your own `~/.claude` (CLAUDE.md, SOUL.md, MEMORY.md, knowledge, skills, agents) from the templates in `claude-setup/`, without overwriting anything, and keeps it in a local git history.
 - **Screens**
 
 | Screen | What it shows |
@@ -55,6 +55,13 @@ pnpm run gulp vscode-linux-x64-min                        # vscode-win32-x64-min
 Linux packages: `pnpm run gulp vscode-linux-x64-prepare-rpm vscode-linux-x64-build-rpm` (RPM, needs `rpm-build`; the spec template and the dependency check are already adjusted for rpm 6 and a newer glibc), and the `-deb` pair for a .deb. On a computer with 16 GB or less, run the build in a memory-capped scope and one heavy step at a time.
 
 Claude Code is not part of the build: nothing is downloaded at build time and no `.vsix` is bundled. The welcome screen runs the workbench command `workbench.extensions.installExtension` for `anthropic.claude-code` against the Open VSX gallery configured in `product.json` (`https://open-vsx.org/extension/Anthropic/claude-code`) the first time the app starts. Without an internet connection, install it later from the Extensions view or from the welcome screen's button.
+
+The welcome screen also installs the Claude theme pack `h1dr0n.claude-theme` (MIT, Open VSX) and lets you pick one of its themes; Claude Classic Dark is the default.
+
+### Security: extension signatures and trusted publishers
+
+- Extension signature verification is **off by default** (`extensions.verifySignature` is `false`). Microsoft's signature tool (`@vscode/vsce-sign`) is not part of this build, so with the upstream default every Open VSX install would fail with "Signature verification was not executed". VSCodium-style forks do the same. Extensions from Open VSX are therefore checked only by the download itself (HTTPS), not by a signature. Set `extensions.verifySignature` to `true` if you ship the tool yourself.
+- `product.json` lists two publishers as trusted (`trustedExtensionPublishers`: `anthropic` and `h1dr0n`), so the first-run installs of Claude Code and the Claude themes do not ask for a publisher-trust confirmation. Every other publisher still asks.
 
 Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed; `.github/workflows/test.yml` runs the cockpit tests on Ubuntu, Windows and macOS.
 
