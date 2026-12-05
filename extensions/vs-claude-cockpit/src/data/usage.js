@@ -35,8 +35,26 @@ function parseUsage(text, now = Date.now()) {
 	};
 }
 
+const WARN_PCT = 80, ERROR_PCT = 95;
+
+/** Colour level for the status bar item: 'error' at 95% or more, 'warning' at 80% or more (either limit), else 'neutral'. The tooltip names each high limit and when it resets. Pure: takes the result of parseUsage. */
+function usageSeverity(u) {
+	if (!u || !u.ok) { return { level: 'neutral', background: undefined, tooltip: (u && u.message) || '' }; }
+	const limits = [
+		{ name: '5-hour limit', pct: u.fiveHourPct, reset: u.fiveReset ? `resets at ${u.fiveReset}` : '' },
+		{ name: 'Weekly limit', pct: u.weekPct, reset: u.weekReset ? `resets ${u.weekReset}` : '' },
+	];
+	const top = Math.max(...limits.map(l => (l.pct === undefined ? -1 : l.pct)));
+	const level = top >= ERROR_PCT ? 'error' : top >= WARN_PCT ? 'warning' : 'neutral';
+	const high = limits.filter(l => l.pct !== undefined && l.pct >= WARN_PCT);
+	const lines = high.map(l => `${l.name} is at ${l.pct}%` + (l.reset ? `, ${l.reset}` : ''));
+	const tooltip = lines.concat(u.rows.map(r => r.label)).join('\n');
+	const background = level === 'error' ? 'statusBarItem.errorBackground' : level === 'warning' ? 'statusBarItem.warningBackground' : undefined;
+	return { level, background, tooltip };
+}
+
 function loadUsage(file, now) {
 	return parseUsage(safeRead(file), now);
 }
 
-module.exports = { parseUsage, loadUsage, STALE_MS };
+module.exports = { parseUsage, loadUsage, usageSeverity, STALE_MS, WARN_PCT, ERROR_PCT };

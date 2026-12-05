@@ -9,7 +9,7 @@ const { loadBrain } = require('./data/brain');
 const { loadPlans, loadTasks, appendTask } = require('./data/vault');
 const { loadTimers, timerDescription } = require('./data/timers');
 const { loadProjects, summarizeSession, renderSummary, resumeCommand } = require('./data/sessions');
-const { loadUsage } = require('./data/usage');
+const { loadUsage, usageSeverity } = require('./data/usage');
 const { buildHome } = require('./data/home');
 const { renderHomeHtml, makeNonce } = require('./home/homeHtml');
 const { buildSkillsModel, resolveSkill, createUsageCache } = require('./data/skills');
@@ -195,7 +195,12 @@ function activate(context) {
 		if (coreDrawsBar()) { bar.hide(); return; }
 		const u = loadUsage(path.join(claudeDir(), 'usage', 'latest.json'));
 		if (!u.ok) { bar.text = '$(pulse) usage: no data'; bar.tooltip = u.message; }
-		else { bar.text = `$(pulse) ${u.statusText}`; bar.tooltip = u.rows.map(r => r.label).join('\n'); }
+		else {
+			const sev = usageSeverity(u);
+			bar.text = `$(pulse) ${u.statusText}`; bar.tooltip = sev.tooltip;
+			bar.backgroundColor = sev.background ? new vscode.ThemeColor(sev.background) : undefined;
+		}
+		if (!u.ok) { bar.backgroundColor = undefined; }
 		bar.show();
 	};
 	refreshBar();

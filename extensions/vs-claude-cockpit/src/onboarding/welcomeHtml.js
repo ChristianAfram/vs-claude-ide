@@ -21,7 +21,7 @@ const CSS = `
 .wel h1 { margin: 0; font-size: 22px; } .wel p { margin: 0; color: var(--dim); line-height: 1.5; }
 .wel label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--dim); }
 .wel input[type=text] { height: 36px; padding: 0 12px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: transparent; color: var(--text); }
-.wel .row2 { display: flex; gap: 8px; } .wel .row2 input { flex: 1; }
+.wel .row2 { display: flex; gap: 8px; } .wel .row2 input[type=text] { flex: 1; } .wel .row2 input[type=checkbox] { flex: none; margin: 0; }
 .wel .nav { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 4px; }
 .wel .nav .l, .wel .nav .r { display: flex; gap: 10px; align-items: center; }
 .wel .btn.primary { flex: none; }
