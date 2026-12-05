@@ -19,7 +19,7 @@ Not anymore. **Meet VS Claude**: one editor with Claude Code built in, a brain t
 
 ### Why it's different
 
-- **Token-light.** A fresh brain costs about 2,400 tokens per session: the index, the soul and the memory. Knowledge and skills load only when a job needs them, so they grow to megabytes without growing every session. The `system-review` check flags any file the index does not name, so nothing hides outside it.
+- **Token-light.** A fresh brain costs about 2,000 to 2,500 tokens per session: the index, the soul and the memory. Knowledge and skills load only when a job needs them, so they grow to megabytes without growing every session. The `system-review` check flags any file the index does not name, so nothing hides outside it.
 - **Fast.** Clawd installs and sets up Claude Code on first launch. One search covers memory, knowledge, skills and every past session. Edits type themselves out live, your 5-hour and weekly limits sit on a chart before you hit them, and any past session is one copied command away from resuming. Builder, reviewer and researcher agents do the work in parallel while the main session plans and checks. Its context stays free of build noise, so sessions run far longer before compacting, and nothing important gets squeezed out.
 - **Simple.** Plain Markdown in `~/.claude`, under local git. No database, no server of ours, no account beyond your Claude one, zero telemetry. The cockpit is plain JavaScript: no framework, no bundler, no npm dependencies.
 - **New.** A brain that writes its own lessons down while you work and turns a brief written three times into a permanent agent. Away runs jobs while you are gone, each in a bubblewrap sandbox (Linux). And Clawd.
@@ -72,7 +72,7 @@ flowchart TD
 
 **It learns while you work.** When you correct Claude, the correction is written down on the spot, not at the end of the session. A method that worked becomes a skill. A brief Claude writes for the third time becomes a permanent agent. Say **"session is done"** and Claude updates memory, knowledge and skills, commits the folder and tells you in a few lines what it saved.
 
-**Light by design.** A fresh brain loads about 2,400 tokens per session. Knowledge and skills can grow to megabytes: Claude opens only the file the job needs.
+**Light by design.** A fresh brain loads about 2,000 to 2,500 tokens per session. Knowledge and skills can grow to megabytes: Claude opens only the file the job needs.
 
 **It never overwrites you.** A fresh folder is interviewed and built whole. An existing setup is audited, shown as a gap list and extended file by file; a conflicting file gets a `<name>.new` beside it, and you decide.
 
@@ -192,7 +192,7 @@ Run it again any time with the command **Set up VS Claude**.
 | Claude Code | Installed for you on first launch | You install it |
 | Chat side bar | Claude Code; the built-in Copilot chat is switched off | Copilot chat built in, Claude Code beside it |
 | Personal brain (index, soul, memory, skills, agents, hooks) | Built for you by a guided interview | Write your own `CLAUDE.md` |
-| Tokens loaded at session start by the brain | ~2,400 (index, soul, memory; the rest on demand) | Whatever your `CLAUDE.md` holds |
+| Tokens loaded at session start by the brain | ~2,000 to 2,500 (index, soul, memory; the rest on demand) | Whatever your `CLAUDE.md` holds |
 | Memory, skills and knowledge as screens | ✅ | ❌ |
 | One search over memory, knowledge, skills and sessions | ✅ | ❌ |
 | 5-hour and weekly limits as a live chart | ✅ | ❌ |
@@ -223,7 +223,14 @@ VS Claude is free and MIT licensed. To use Claude Code you need your own Claude 
 <details>
 <summary><b>What happens to my data?</b></summary>
 
-VS Claude sends **zero telemetry**: no tracking, no analytics, no phoning home. Everything stays on your machine. The brain is plain files in `~/.claude` that you own, in a local git repository that is never pushed anywhere. The only network calls VS Claude makes itself are installing extensions from Open VSX and reading your usage numbers from Anthropic with your own sign-in. Claude Code talks to Anthropic as it always does.
+VS Claude sends **zero telemetry**: no tracking, no analytics, no phoning home. Everything stays on your machine. The brain is plain files in `~/.claude` that you own, in a local git repository that is never pushed anywhere. The hosts VS Claude contacts, measured on a first run:
+
+- `open-vsx.org` and `openvsx.eclipsecontent.org` (its CDN): extension search and installs.
+- `raw.githubusercontent.com`: the extension-control list.
+- `api.github.com`: a once-a-day check for a newer VS Claude release, no sign-in sent. Turn it off with the setting `vsClaude.checkForUpdates`.
+- Anthropic: only through Claude Code, with your own sign-in.
+
+No Microsoft and no Anthropic calls come from the editor itself, and the spellcheck dictionary download to Google is switched off.
 
 </details>
 

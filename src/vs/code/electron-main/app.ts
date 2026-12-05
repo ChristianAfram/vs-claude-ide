@@ -248,6 +248,11 @@ export class CodeApplication extends Disposable {
 
 	private configureSession(): void {
 
+		// No outgoing dictionary download: Chromium otherwise fetches spellcheck
+		// dictionaries from a Google host on first run. Spellcheck is off in all windows.
+		session.defaultSession.setSpellCheckerEnabled(false);
+		session.defaultSession.setSpellCheckerDictionaryDownloadURL('http://127.0.0.1:9/');
+
 		//#region Security related measures (https://electronjs.org/docs/tutorial/security)
 		//
 		// !!! DO NOT CHANGE without consulting the documentation !!!
