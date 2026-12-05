@@ -2,6 +2,9 @@ name: Release
 
 # Push a tag such as v0.1.0 to build every package and attach it to a GitHub release.
 # Builds are NOT signed: macOS shows "unidentified developer" (right-click, Open, the first time) and Windows SmartScreen shows a warning.
+# By hand (workflow_dispatch) it builds the branch it is started on and uploads to an existing tag's release; "platforms" picks which packages (uploads replace the old files, --clobber).
+# The build jobs can only read the repository and keep no git credentials; they hand their packages over as workflow artifacts,
+# and one small publish job with write access uploads them to the release. Actions are pinned to a commit, the version in a comment.
 on:
   push:
     tags: ['v*']
@@ -10,9 +13,14 @@ on:
       tag:
         description: Existing release tag to build and upload to (for example v0.1.0)
         required: true
+      platforms:
+        description: Which packages to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -24,6 +32,8 @@ jobs:
   release:
     name: Create release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -31,11 +41,16 @@ jobs:
 
   linux:
     needs: release
+    if: ${{ !inputs.platforms || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
     name: Linux x64 (.deb, .rpm, .tar.gz)
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
       - name: System packages
@@ -46,41 +61,56 @@ jobs:
       - run: pnpm run gulp vscode-linux-x64-build-deb
       - run: pnpm run gulp vscode-linux-x64-prepare-rpm
       - run: pnpm run gulp vscode-linux-x64-build-rpm
-      - name: tar.gz
-        run: tar -czf vs-claude-linux-x64-${RELEASE_TAG}.tar.gz -C .. VSCode-linux-x64
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Collect packages
         run: |
-          gh release upload "$RELEASE_TAG" vs-claude-linux-x64-*.tar.gz .build/linux/deb/amd64/deb/*.deb .build/linux/rpm/x86_64/rpmbuild/RPMS/x86_64/*.rpm --clobber
+          mkdir -p dist
+          tar -czf dist/vs-claude-linux-x64-${RELEASE_TAG}.tar.gz -C .. VSCode-linux-x64
+          cp .build/linux/deb/amd64/deb/*.deb .build/linux/rpm/x86_64/rpmbuild/RPMS/x86_64/*.rpm dist/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pkg-linux
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
 
   windows:
     needs: release
+    if: ${{ !inputs.platforms || inputs.platforms == 'all' || inputs.platforms == 'windows' }}
     name: Windows x64 (zip, user setup)
     runs-on: windows-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm run gulp vscode-win32-x64-min
       - run: pnpm run gulp vscode-win32-x64-inno-updater
       - run: pnpm run gulp vscode-win32-x64-user-setup
-      - name: zip
+      - name: Collect packages
         shell: pwsh
-        run: Compress-Archive -Path ..\VSCode-win32-x64\* -DestinationPath vs-claude-win32-x64-$env:RELEASE_TAG.zip
-      - name: Publish
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$RELEASE_TAG" vs-claude-win32-x64-*.zip .build/win32-x64/user-setup/*.exe --clobber
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path ..\VSCode-win32-x64\* -DestinationPath dist\vs-claude-win32-x64-$env:RELEASE_TAG.zip
+          Copy-Item .build\win32-x64\user-setup\*.exe dist\
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pkg-windows
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
 
   macos:
     needs: release
+    if: ${{ !inputs.platforms || inputs.platforms == 'all' || inputs.platforms == 'macos' }}
     name: macOS ${{ matrix.arch }} (zip, unsigned)
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -88,22 +118,48 @@ jobs:
           - { arch: arm64, runner: macos-15 }
           - { arch: x64, runner: macos-15-intel }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm run gulp vscode-darwin-${{ matrix.arch }}-min
-      - name: zip
-        run: ditto -c -k --keepParent "../VSCode-darwin-${{ matrix.arch }}/VS Claude.app" "vs-claude-darwin-${{ matrix.arch }}-${RELEASE_TAG}.zip"
-      - name: Publish
-        env:
+      - name: Collect packages
+        run: |
+          mkdir -p dist
+          ditto -c -k --keepParent "../VSCode-darwin-${{ matrix.arch }}/VS Claude.app" "dist/vs-claude-darwin-${{ matrix.arch }}-${RELEASE_TAG}.zip"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pkg-macos-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [linux, windows, macos]
+    # runs when every chosen build passed; the builds that were not chosen are skipped, not failed
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    name: Upload to the release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: pkg-*
+          path: dist
+          merge-multiple: true
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$RELEASE_TAG" vs-claude-darwin-${{ matrix.arch }}-*.zip --clobber
+          ls -l dist
+          gh release upload "$RELEASE_TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
 
   smoke:
-    needs: [linux, windows, macos]
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     name: Smoke test
     uses: ./.github/workflows/smoke.yml
     with:
