@@ -157,6 +157,10 @@ test('the safety guard: asks before deletion, denies an unanchored pkill -f, pas
 	for (const c of ['pkill -f "^/usr/bin/myapp"', "pkill -f '^node server'", 'pkill -x myapp', 'kill 1234']) { assert.strictEqual(d(c), 'allow', c); }
 	for (const c of ['rm -rf build', 'rm -fr x', 'sudo rm -r dir', 'ls && rm -f a', 'git reset --hard HEAD~1', 'git -C /x reset --hard', 'git clean -fd', 'git branch -D old', 'npm uninstall left-pad', 'pnpm remove x', 'pip uninstall x', 'sudo dnf remove foo', 'brew uninstall x', 'Remove-Item -Recurse -Force x', 'rmdir /s /q x']) { assert.strictEqual(d(c), 'ask', c); }
 	for (const c of ['ls -la', 'rm file.txt', 'git status', 'git branch -d merged', 'git reset --soft HEAD~1', 'npm install x', '', undefined]) { assert.strictEqual(d(c), 'allow', String(c)); }
+	// written another way: a full path or a backslash before rm, options before the git subcommand, discarding checkouts, force pushes, find -delete
+	const ask = ['/bin/rm -rf x', '\\rm -rf x', '/usr/bin/rm -r a', 'command rm -f a', 'rm x -rf', 'git -c core.x=y reset --hard', 'git --no-pager -C d clean -fd', 'git checkout -- .', 'git checkout .', 'git checkout main -- src/a.js', 'git restore src', 'git push --force', 'git push -f origin main', 'git -C d push origin +main', 'find . -name x -delete'];
+	const pass = ['git checkout main', 'git checkout -b new', 'git restore --staged a', 'git push origin main', 'git push --follow-tags', 'find . -name x', 'git -C d log -f'];
+	assert.deepStrictEqual([ask.filter(c => d(c) !== 'ask'), pass.filter(c => d(c) !== 'allow')], [[], []]);
 	const { spawnSync } = require('child_process');
 	const run = input => spawnSync(process.execPath, [path.join(T_DIR, 'hooks', 'guard.js')], { input, encoding: 'utf8' });
 	const out = JSON.parse(run(JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git clean -fd' } })).stdout);
@@ -169,9 +173,12 @@ test('the safety guard: asks before deletion, denies an unanchored pkill -f, pas
 test('the lesson hook: silent at first, a reminder after an hour, a compaction note, never fails', () => {
 	const { spawnSync } = require('child_process');
 	const { tmp } = require('./helpers/tmp');
-	const hook = path.join(T_DIR, 'hooks', 'lesson-reminder.js');
-	const tmpRoot = tmp('hook');
-	const env = { ...process.env, TMPDIR: tmpRoot, TMP: tmpRoot, TEMP: tmpRoot };   // os.tmpdir() reads TMPDIR on POSIX and TEMP/TMP on Windows
+	// the hook keeps its clocks in <Claude folder>/.lesson-reminder, so it runs from a copy in a temp Claude folder (never from the repo)
+	const claude = tmp('hook'), tmpRoot = tmp('hooktmp');
+	fs.mkdirSync(path.join(claude, 'hooks'));
+	const hook = path.join(claude, 'hooks', 'lesson-reminder.js');
+	fs.copyFileSync(path.join(T_DIR, 'hooks', 'lesson-reminder.js'), hook);
+	const env = { ...process.env, TMPDIR: tmpRoot, TMP: tmpRoot, TEMP: tmpRoot };   // os.tmpdir() reads TMPDIR on POSIX and TEMP/TMP on Windows: nothing may land there
 	const run = (mode, input) => spawnSync(process.execPath, [hook, mode], { input, encoding: 'utf8', env });
 	assert.match(run('compact', '').stdout, /Unsaved lessons/);
 	const first = run('prompt', JSON.stringify({ session_id: 's1' }));
@@ -179,11 +186,33 @@ test('the lesson hook: silent at first, a reminder after an hour, a compaction n
 	assert.strictEqual(first.stdout, '', 'the first prompt only starts the clock');
 	assert.strictEqual(run('prompt', JSON.stringify({ session_id: 's1' })).stdout, '', 'under an hour: silent');
 	assert.strictEqual(run('prompt', 'not json').status, 0);
-	const mark = path.join(tmpRoot, 'claude-lesson-reminder', 's1');
+	const dir = path.join(claude, '.lesson-reminder'), mark = path.join(dir, 's1');
+	assert.deepStrictEqual([fs.readdirSync(tmpRoot), fs.readdirSync(dir)], [[], ['none', 's1']], 'clocks only in the Claude folder (the unreadable input shares "none"), no temp files left');
+	if (process.platform !== 'win32') { assert.strictEqual(fs.statSync(dir).mode & 0o777, 0o700); }
 	fs.writeFileSync(mark, String(Date.now() - 2 * 3600 * 1000));
 	const out = JSON.parse(run('prompt', JSON.stringify({ session_id: 's1' })).stdout);
 	assert.strictEqual(out.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
 	assert.match(out.hookSpecificOutput.additionalContext, /Hourly reminder/);
+});
+
+test('the lesson hook: a planted link in its folder is replaced, never written through; a folder that is a link is not used; it never fails', { skip: require('./helpers/platform').posix('symbolic links') }, () => {
+	const { spawnSync } = require('child_process');
+	const { tmp } = require('./helpers/tmp');
+	const claude = tmp('hooklink'), victim = path.join(tmp('hookvictim'), 'victim.txt');
+	fs.mkdirSync(path.join(claude, 'hooks')); fs.writeFileSync(victim, 'keep me');
+	const hook = path.join(claude, 'hooks', 'lesson-reminder.js');
+	fs.copyFileSync(path.join(T_DIR, 'hooks', 'lesson-reminder.js'), hook);
+	const run = input => spawnSync(process.execPath, [hook, 'prompt'], { input, encoding: 'utf8' });
+	fs.mkdirSync(path.join(claude, '.lesson-reminder'), { mode: 0o755 });
+	fs.symlinkSync(victim, path.join(claude, '.lesson-reminder', 's2'));
+	const r = run(JSON.stringify({ session_id: 's2' }));
+	assert.deepStrictEqual([r.status, r.stdout, fs.readFileSync(victim, 'utf8'), fs.lstatSync(path.join(claude, '.lesson-reminder', 's2')).isFile(), fs.statSync(path.join(claude, '.lesson-reminder')).mode & 0o777], [0, '', 'keep me', true, 0o700]);
+	// the folder itself a link to somewhere else: not used, nothing written there
+	const other = tmp('hookother'), claude2 = tmp('hooklink2');
+	fs.mkdirSync(path.join(claude2, 'hooks')); fs.copyFileSync(hook, path.join(claude2, 'hooks', 'lesson-reminder.js'));
+	fs.symlinkSync(other, path.join(claude2, '.lesson-reminder'));
+	const r2 = spawnSync(process.execPath, [path.join(claude2, 'hooks', 'lesson-reminder.js'), 'prompt'], { input: JSON.stringify({ session_id: 's3' }), encoding: 'utf8' });
+	assert.deepStrictEqual([r2.status, r2.stdout, fs.readdirSync(other)], [0, '', []]);
 });
 
 test('the page: strict CSP with a nonce, script parses, no innerHTML, no hard-coded name', () => {

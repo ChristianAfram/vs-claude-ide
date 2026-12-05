@@ -68,7 +68,7 @@ flowchart TD
 | `knowledge/` | Reference files by topic, plus a log of subagent briefs and which model gets which job. |
 | `skills/` | Ways of doing things that will be needed again. Ships with `system-review`, which audits the whole brain with a check script. |
 | `agents/` | Three subagents: **builder** (builds one scoped part, with tests), **reviewer** (strict read-only review), **researcher** (sourced lookups). |
-| `hooks/` | **Lesson reminder** (hourly nudge to save what was learned, and a note before compaction), **safety guard** (asks before `rm -rf`, `git reset --hard` and other deletions), and the **usage** and **live** hooks that feed VS Claude's screens. |
+| `hooks/` | **Lesson reminder** (hourly nudge to save what was learned, and a note before compaction), **safety guard** (asks before `rm -rf`, `git reset --hard`, force pushes and other deletions; a best-effort reminder, not a sandbox), and the **usage** and **live** hooks that feed VS Claude's screens. |
 
 **It learns while you work.** When you correct Claude, the correction is written down on the spot, not at the end of the session. A method that worked becomes a skill. A brief Claude writes for the third time becomes a permanent agent. Say **"session is done"** and Claude updates memory, knowledge and skills, commits the folder and tells you in a few lines what it saved.
 
