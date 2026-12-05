@@ -5,11 +5,17 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and upload to (for example v0.1.0)
+        required: true
 
 permissions:
   contents: write
 
 env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   VS_CLAUDE_SEQUENTIAL_BUNDLE: '1'      # bundle the entry points one at a time: the parallel min bundle runs out of memory
   NODE_OPTIONS: --max-old-space-size=8192
   VSCODE_QUALITY: stable
@@ -21,7 +27,7 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --generate-notes
 
   linux:
     needs: release
@@ -36,15 +42,17 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libx11-dev libx11-xcb-dev libxkbfile-dev libsecret-1-dev libkrb5-dev fakeroot rpm dpkg
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm run gulp vscode-linux-x64-min
-      - run: pnpm run gulp vscode-linux-x64-prepare-deb vscode-linux-x64-build-deb
-      - run: pnpm run gulp vscode-linux-x64-prepare-rpm vscode-linux-x64-build-rpm
+      - run: pnpm run gulp vscode-linux-x64-prepare-deb
+      - run: pnpm run gulp vscode-linux-x64-build-deb
+      - run: pnpm run gulp vscode-linux-x64-prepare-rpm
+      - run: pnpm run gulp vscode-linux-x64-build-rpm
       - name: tar.gz
-        run: tar -czf vs-claude-linux-x64-${GITHUB_REF_NAME}.tar.gz -C .. VSCode-linux-x64
+        run: tar -czf vs-claude-linux-x64-${RELEASE_TAG}.tar.gz -C .. VSCode-linux-x64
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" vs-claude-linux-x64-*.tar.gz .build/linux/deb/amd64/deb/*.deb .build/linux/rpm/x86_64/rpmbuild/RPMS/x86_64/*.rpm --clobber
+          gh release upload "$RELEASE_TAG" vs-claude-linux-x64-*.tar.gz .build/linux/deb/amd64/deb/*.deb .build/linux/rpm/x86_64/rpmbuild/RPMS/x86_64/*.rpm --clobber
 
   windows:
     needs: release
@@ -57,16 +65,17 @@ jobs:
           node-version-file: .nvmrc
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm run gulp vscode-win32-x64-min
-      - run: pnpm run gulp vscode-win32-x64-inno-updater vscode-win32-x64-user-setup
+      - run: pnpm run gulp vscode-win32-x64-inno-updater
+      - run: pnpm run gulp vscode-win32-x64-user-setup
       - name: zip
         shell: pwsh
-        run: Compress-Archive -Path ..\VSCode-win32-x64\* -DestinationPath vs-claude-win32-x64-$env:GITHUB_REF_NAME.zip
+        run: Compress-Archive -Path ..\VSCode-win32-x64\* -DestinationPath vs-claude-win32-x64-$env:RELEASE_TAG.zip
       - name: Publish
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" vs-claude-win32-x64-*.zip .build/win32-x64/user-setup/*.exe --clobber
+          gh release upload "$RELEASE_TAG" vs-claude-win32-x64-*.zip .build/win32-x64/user-setup/*.exe --clobber
 
   macos:
     needs: release
@@ -86,9 +95,9 @@ jobs:
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm run gulp vscode-darwin-${{ matrix.arch }}-min
       - name: zip
-        run: ditto -c -k --keepParent "../VSCode-darwin-${{ matrix.arch }}/VS Claude.app" "vs-claude-darwin-${{ matrix.arch }}-${GITHUB_REF_NAME}.zip"
+        run: ditto -c -k --keepParent "../VSCode-darwin-${{ matrix.arch }}/VS Claude.app" "vs-claude-darwin-${{ matrix.arch }}-${RELEASE_TAG}.zip"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" vs-claude-darwin-${{ matrix.arch }}-*.zip --clobber
+          gh release upload "$RELEASE_TAG" vs-claude-darwin-${{ matrix.arch }}-*.zip --clobber
